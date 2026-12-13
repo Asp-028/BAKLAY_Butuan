@@ -1,0 +1,67 @@
+:root {
+  color-scheme: light;
+  --theme-forest: #2e3d19;
+  --theme-moss: #6e7a46;
+  --theme-sky: #769abf;
+  --theme-seafoam: #c4dfd8;
+  --theme-ivory: #ece9df;
+  --theme-deep-blue: #1d3b59;
+  --theme-travel-blue: #769abf;
+  --theme-orange: #e76f43;
+  --theme-coral: #e8aaa0;
+  --theme-lavender: #dad4dc;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --theme-forest: #e2ead8;
+  --theme-moss: #afbd9d;
+  --theme-sky: #9ab8d4;
+  --theme-seafoam: #29413c;
+  --theme-ivory: #18231d;
+  --theme-deep-blue: #101b26;
+  --theme-travel-blue: #a5bdd2;
+  --theme-orange: #f08a61;
+  --theme-coral: #e9aaa3;
+  --theme-lavender: #e7e2e8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: "DM Sans", sans-serif;
+  background: var(--theme-deep-blue);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+blockquote {
+  margin: 28px 0 0;
+  font-family: "DM Serif Display", serif;
+  font-size: clamp(19px, 1.5vw, 24px);
+  line-height: 1.4;
+}
+
+body {
+  overflow-x: hidden;
+}

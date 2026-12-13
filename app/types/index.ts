@@ -1,0 +1,50 @@
+export type CategoryName = "Tourist Spots" | "Accommodations" | "Cafés" | "Restaurants";
+
+export interface Establishment {
+  name: string;
+  category: CategoryName;
+  location: string;
+  description: string;
+  rating: string;
+  reviews: number;
+  /** Short label used when a photo is unavailable. */
+  placeholder: string;
+  photos: string[];
+}
+
+export interface FeaturedPlace {
+  name: string;
+  category: string;
+  placeholder: string;
+  rating: string;
+}
+
+export interface Review {
+  id: string;
+  initials: string;
+  name: string;
+  date: string;
+  createdAt: number;
+  establishment: string;
+  category: string;
+  rating: number;
+  title?: string;
+  text: string;
+  /** Placeholder label shown when a sample review mentions a photo. */
+  photo: string;
+  photoUrls?: string[];
+  avatarUrl?: string;
+  authorId?: string;
+  /** True for reviews written in this browser (not sample content). */
+  prototype?: boolean;
+}
+
+export type NewReview = Omit<Review, "id" | "createdAt" | "date">;
+
+export interface Profile {
+  name: string;
+  username: string;
+  bio: string;
+}
+
+export type Theme = "light" | "dark";
