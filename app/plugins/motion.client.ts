@@ -11,6 +11,8 @@ const REVEAL_SELECTORS = [
   ".heritage-visual",
   ".results-heading",
   ".results-grid > .result-card",
+  ".feed-toolbar",
+  ".review-feed > .feed-card",
 ].join(",");
 
 export default defineNuxtPlugin((nuxtApp) => {
