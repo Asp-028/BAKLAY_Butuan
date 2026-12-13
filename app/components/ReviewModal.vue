@@ -57,73 +57,69 @@ function submit() {
 </script>
 
 <template>
-  <div class="modal-backdrop" role="presentation" @mousedown="emit('close')">
-    <div
-      aria-labelledby="review-modal-title"
-      aria-modal="true"
-      class="review-modal"
-      role="dialog"
-      @mousedown.stop
-    >
-      <button class="modal-close" type="button" aria-label="Close" @click="emit('close')">×</button>
-      <div v-if="submitted" class="confirmation-state">
-        <span class="confirmation-icon">✓</span>
-        <p class="eyebrow">REVIEW RECEIVED</p>
-        <h2>Thank you for sharing.</h2>
-        <p>
-          Your review was added to this active prototype session. It is not uploaded or stored in a
-          real database.
-        </p>
-        <AppButton @click="emit('close')">Return to Community</AppButton>
-      </div>
-      <template v-else>
-        <p class="eyebrow">SHARE YOUR EXPERIENCE</p>
-        <h2 id="review-modal-title">Write a Review</h2>
-        <p class="modal-intro">Help others discover a place you enjoyed in Butuan.</p>
-        <form class="review-form" novalidate @submit.prevent="submit">
-          <SelectField
-            v-model="establishment"
-            label="Establishment"
-            name="establishment"
-            :options="establishmentNames"
-            placeholder="Select an establishment"
-          />
-          <fieldset>
-            <legend>Your rating</legend>
-            <div class="star-picker">
-              <button
-                v-for="star in 5"
-                :key="star"
-                :aria-label="`${star} star${star > 1 ? 's' : ''}`"
-                :class="{ 'is-selected': star <= stars }"
-                type="button"
-                @click="stars = star"
-              >
-                <AppIcon name="star" :size="24" />
-              </button>
-            </div>
-          </fieldset>
-          <FormField label="Review title">
-            <input v-model="title" name="title" placeholder="Summarize your experience" type="text" />
-          </FormField>
-          <FormField label="Your review">
-            <textarea v-model="text" name="review" rows="5" placeholder="What should other visitors know?" />
-          </FormField>
-          <label class="upload-area">
-            <AppIcon name="camera" :size="23" />
-            <span>
-              <strong>Add an optional photo</strong>
-              <small>Choose an image from your device</small>
-            </span>
-            <input ref="photoInput" accept="image/*" multiple name="photo" type="file" />
-          </label>
-          <p v-if="error" class="form-error">{{ error }}</p>
-          <div class="form-actions">
-            <AppButton type="submit">Submit Review</AppButton>
-            <AppButton variant="secondary" @click="emit('close')">Cancel</AppButton>
-          </div>
-        </form>
-      </template>
+  <AppDialog
+    dialog-class="review-modal"
+    :labelledby="submitted ? 'review-confirmation-title' : 'review-modal-title'"
+    @close="emit('close')"
+  >
+    <div v-if="submitted" class="confirmation-state">
+      <span class="confirmation-icon">✓</span>
+      <p class="eyebrow">REVIEW RECEIVED</p>
+      <h2 id="review-confirmation-title">Thank you for sharing.</h2>
+      <p>
+        Your review was added to this active prototype session. It is not uploaded or stored in a
+        real database.
+      </p>
+      <AppButton @click="emit('close')">Return to Community</AppButton>
     </div>
-  </div>
+    <template v-else>
+      <p class="eyebrow">SHARE YOUR EXPERIENCE</p>
+      <h2 id="review-modal-title">Write a Review</h2>
+      <p class="modal-intro">Help others discover a place you enjoyed in Butuan.</p>
+      <form class="review-form" novalidate @submit.prevent="submit">
+        <SelectField
+          v-model="establishment"
+          label="Establishment"
+          name="establishment"
+          :options="establishmentNames"
+          placeholder="Select an establishment"
+        />
+        <fieldset>
+          <legend>Your rating</legend>
+          <div class="star-picker">
+            <button
+              v-for="star in 5"
+              :key="star"
+              :aria-label="`${star} star${star > 1 ? 's' : ''}`"
+              :aria-pressed="star === stars"
+              :class="{ 'is-selected': star <= stars }"
+              type="button"
+              @click="stars = star"
+            >
+              <AppIcon name="star" :size="24" />
+            </button>
+          </div>
+        </fieldset>
+        <FormField label="Review title">
+          <input v-model="title" name="title" placeholder="Summarize your experience" type="text" />
+        </FormField>
+        <FormField label="Your review">
+          <textarea v-model="text" name="review" rows="5" placeholder="What should other visitors know?" />
+        </FormField>
+        <label class="upload-area">
+          <AppIcon name="camera" :size="23" />
+          <span>
+            <strong>Add an optional photo</strong>
+            <small>Choose an image from your device</small>
+          </span>
+          <input ref="photoInput" accept="image/*" multiple name="photo" type="file" />
+        </label>
+        <p v-if="error" class="form-error" role="alert">{{ error }}</p>
+        <div class="form-actions">
+          <AppButton type="submit">Submit Review</AppButton>
+          <AppButton variant="secondary" @click="emit('close')">Cancel</AppButton>
+        </div>
+      </form>
+    </template>
+  </AppDialog>
 </template>

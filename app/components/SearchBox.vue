@@ -42,10 +42,20 @@ function choose(name: string) {
 function onInput() {
   open.value = true;
 }
+
+// Hide the suggestions when focus leaves the search box.
+function onFocusOut(event: FocusEvent) {
+  const next = event.relatedTarget as Node | null;
+  if (!next || !(event.currentTarget as HTMLElement).contains(next)) open.value = false;
+}
 </script>
 
 <template>
-  <div :class="['search-combobox', { 'search-combobox--compact': compact }]">
+  <div
+    :class="['search-combobox', { 'search-combobox--compact': compact }]"
+    @focusout="onFocusOut"
+    @keydown.esc="open = false"
+  >
     <form class="search-bar" @submit.prevent="submit">
       <AppIcon name="search" :size="22" />
       <input

@@ -36,17 +36,21 @@ function signOut() {
   navigateTo("/login");
 }
 
-// Close the mobile menu on outside press or Escape.
+// Close open menus on outside press or Escape.
+const accountControl = ref<HTMLElement | null>(null);
+
 function onPointerDown(event: PointerEvent) {
-  if (!navbar.value?.contains(event.target as Node)) mobileOpen.value = false;
+  const target = event.target as Node;
+  if (!navbar.value?.contains(target)) mobileOpen.value = false;
+  if (!accountControl.value?.contains(target)) accountOpen.value = false;
 }
 
 function onKeyDown(event: KeyboardEvent) {
-  if (event.key === "Escape") mobileOpen.value = false;
+  if (event.key === "Escape") closeMenus();
 }
 
-watch(mobileOpen, (open) => {
-  if (open) {
+watch([mobileOpen, accountOpen], ([mobile, account]) => {
+  if (mobile || account) {
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
   } else {
@@ -74,12 +78,21 @@ onBeforeUnmount(() => {
       <NuxtLink to="/community" active-class="active">Community</NuxtLink>
     </nav>
     <div class="nav-actions">
-      <div v-if="user" class="account-control">
-        <NuxtLink aria-label="Open My Profile" class="profile-avatar-link" to="/profile" @click="closeMenus">
-          <UserAvatar :image="profileImage" :name="displayName" size="small" />
+      <div v-if="user" ref="accountControl" class="account-control">
+        <NuxtLink class="profile-avatar-link" to="/profile" @click="closeMenus">
+          <span class="sr-only">Open My Profile</span>
+          <UserAvatar decorative :image="profileImage" :name="displayName" size="small" />
         </NuxtLink>
-        <button class="account-button" type="button" @click="accountOpen = !accountOpen">{{ displayName }}</button>
-        <div v-if="accountOpen" class="account-menu">
+        <button
+          aria-controls="account-menu"
+          :aria-expanded="accountOpen"
+          class="account-button"
+          type="button"
+          @click="accountOpen = !accountOpen"
+        >
+          {{ displayName }}
+        </button>
+        <div v-if="accountOpen" id="account-menu" class="account-menu">
           <NuxtLink to="/profile" @click="closeMenus">Profile</NuxtLink>
           <NuxtLink to="/profile/saved" @click="closeMenus">Saved Places</NuxtLink>
           <NuxtLink to="/profile/reviews" @click="closeMenus">My Reviews</NuxtLink>
@@ -93,6 +106,7 @@ onBeforeUnmount(() => {
       </template>
     </div>
     <button
+      aria-controls="mobile-navigation"
       :aria-expanded="mobileOpen"
       :aria-label="mobileOpen ? 'Close navigation menu' : 'Open navigation menu'"
       class="menu-button"
@@ -101,7 +115,7 @@ onBeforeUnmount(() => {
     >
       <AppIcon name="menu" :size="23" />
     </button>
-    <nav v-if="mobileOpen" class="mobile-nav" aria-label="Mobile navigation">
+    <nav v-if="mobileOpen" id="mobile-navigation" class="mobile-nav" aria-label="Mobile navigation">
       <NuxtLink
         v-for="link in mobileLinks"
         :key="link.to"

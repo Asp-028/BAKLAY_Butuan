@@ -82,8 +82,8 @@ function forgotPassword() {
         <FormField v-if="!isLogin" label="CONFIRM PASSWORD">
           <input v-model="confirmation" name="confirmation" placeholder="Repeat your password" type="password" />
         </FormField>
-        <p v-if="error" class="form-error">{{ error }}</p>
-        <p v-if="notice" class="form-notice">{{ notice }}</p>
+        <p v-if="error" class="form-error" role="alert">{{ error }}</p>
+        <p v-if="notice" class="form-notice" role="status">{{ notice }}</p>
         <AppButton class="auth-submit" type="submit">
           {{ isLogin ? "Log in" : "Create prototype account" }}
         </AppButton>

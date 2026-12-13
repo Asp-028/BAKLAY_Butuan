@@ -58,7 +58,7 @@ function uploadProfilePhoto(event: Event) {
           <button v-if="profileImage" class="profile-remove" type="button" @click="setProfileImage('')">
             Remove profile photo
           </button>
-          <p v-if="uploadError" class="form-error">{{ uploadError }}</p>
+          <p v-if="uploadError" class="form-error" role="alert">{{ uploadError }}</p>
         </div>
       </div>
     </section>
@@ -66,6 +66,7 @@ function uploadProfilePhoto(event: Event) {
       <button
         v-for="tab in tabs"
         :key="tab.to"
+        :aria-current="route.path === tab.to ? 'page' : undefined"
         :class="{ 'is-active': route.path === tab.to }"
         type="button"
         @click="navigateTo(tab.to)"

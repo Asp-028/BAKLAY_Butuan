@@ -63,13 +63,14 @@ function clearFilters() {
           <p class="eyebrow">PLACES TO EXPLORE</p>
           <h2>{{ query ? `Results for “${query}”` : "All establishments" }}</h2>
         </div>
-        <span>{{ results.length }} places</span>
+        <span aria-live="polite">{{ results.length }} places</span>
       </div>
       <div class="results-controls">
-        <div class="filter-row" aria-label="Filter by category">
+        <div class="filter-row" role="group" aria-label="Filter by category">
           <button
             v-for="filter in filters"
             :key="filter"
+            :aria-pressed="category === filter"
             :class="category === filter ? 'filter-button is-active' : 'filter-button'"
             type="button"
             @click="category = filter"

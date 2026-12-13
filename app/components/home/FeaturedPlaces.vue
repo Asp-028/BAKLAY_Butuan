@@ -18,7 +18,7 @@ function scrollFeatured(direction: -1 | 1) {
         <h2>Featured Places</h2>
       </div>
       <div class="featured-heading-actions">
-        <div class="featured-carousel-controls" aria-label="Featured places controls">
+        <div class="featured-carousel-controls" role="group" aria-label="Featured places controls">
           <button aria-label="Show previous featured places" type="button" @click="scrollFeatured(-1)">
             <AppIcon name="arrow" :size="18" />
           </button>

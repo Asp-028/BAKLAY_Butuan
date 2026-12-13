@@ -91,7 +91,7 @@ const authorName = (review: Review) => (review.authorId === user.value ? profile
                 <strong>{{ authorName(review) }}</strong>
                 <small>{{ review.date }}</small>
               </span>
-              <div class="feed-rating" :aria-label="`${review.rating.toFixed(1)} out of 5 stars`">
+              <div class="feed-rating" role="img" :aria-label="`${review.rating.toFixed(1)} out of 5 stars`">
                 <span class="feed-stars" aria-hidden="true">
                   <span
                     v-for="index in 5"

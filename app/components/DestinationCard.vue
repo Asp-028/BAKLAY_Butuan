@@ -23,7 +23,7 @@ const photo = computed(() => place.value?.photos[0]);
           <h3>{{ name }}</h3>
           <p v-if="place" class="place-location">{{ place.location }}</p>
         </div>
-        <span class="rating" :aria-label="`${rating} out of 5 stars`"><AppIcon name="star" :size="15" />{{ rating }}<small v-if="place">({{ place.reviews }})</small></span>
+        <span class="rating" role="img" :aria-label="`${rating} out of 5 stars`"><AppIcon name="star" :size="15" />{{ rating }}<small v-if="place">({{ place.reviews }})</small></span>
       </div>
     </NuxtLink>
   </article>

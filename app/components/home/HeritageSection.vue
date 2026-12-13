@@ -1,10 +1,10 @@
 <template>
-  <section class="heritage-section">
+  <section aria-labelledby="heritage-title" class="heritage-section">
     <div class="heritage-accent" />
     <div class="heritage-shell">
       <div class="heritage-copy">
         <p class="heritage-eyebrow">ROOTED IN HISTORY</p>
-        <h2>Follow the Legacy of the Balangay.</h2>
+        <h2 id="heritage-title">Follow the Legacy of the Balangay.</h2>
         <p>
           Discover Butuan's maritime heritage, living culture, and local stories shaped by
           centuries of journeys across the sea.

@@ -113,7 +113,7 @@ const authorName = (review: Review) => (review.authorId === user.value ? profile
         :src="place.photos[galleryIndex]"
       />
       <FavoriteButton v-if="hasHeaderFavorite" class="favorite-button--bood-gallery" :place-name="place.name" />
-      <div class="gallery-thumbnails" aria-label="Photo gallery">
+      <div class="gallery-thumbnails" role="group" aria-label="Photo gallery">
         <button
           v-for="index in thumbnailIndexes"
           :key="galleryLabels[index]"

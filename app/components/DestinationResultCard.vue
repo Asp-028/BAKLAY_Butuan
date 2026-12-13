@@ -11,7 +11,7 @@ const photo = computed(() => props.place.photos[0]);
 <template>
   <article class="result-card">
     <FavoriteButton :place-name="place.name" />
-    <NuxtLink class="result-card-link" :to="placePath(place.name)" :aria-label="`View ${place.name}`">
+    <NuxtLink class="result-card-link" :to="placePath(place.name)">
       <PlaceImage
         :alt="photo ? `Sample editorial photograph representing ${place.name}` : `${place.name} photograph unavailable`"
         :fallback="`${place.name} photo unavailable`"
