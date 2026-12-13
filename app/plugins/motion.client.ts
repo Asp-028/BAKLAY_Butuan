@@ -9,6 +9,8 @@ const REVEAL_SELECTORS = [
   ".review-card",
   ".heritage-copy",
   ".heritage-visual",
+  ".results-heading",
+  ".results-grid > .result-card",
 ].join(",");
 
 export default defineNuxtPlugin((nuxtApp) => {
