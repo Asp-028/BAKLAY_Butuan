@@ -1,5 +1,40 @@
+<script setup lang="ts">
+const { myReviews, savedPlaces } = useMyActivity();
+</script>
+
 <template>
-  <section>
-    <h2>Overview</h2>
-  </section>
+  <div class="profile-overview">
+    <section>
+      <div class="profile-section-heading">
+        <div>
+          <p class="eyebrow">RECENT ACTIVITY</p>
+          <h2>My Latest Reviews</h2>
+        </div>
+        <button type="button" @click="navigateTo('/profile/reviews')">View all</button>
+      </div>
+      <div v-if="myReviews.length" class="profile-review-list">
+        <ProfileReviewCard v-for="review in myReviews.slice(0, 2)" :key="review.id" :review="review" />
+      </div>
+      <div v-else class="profile-empty-inline">
+        <p>You have not reviewed a place yet.</p>
+        <NuxtLink to="/explore">Find a place to review</NuxtLink>
+      </div>
+    </section>
+    <section>
+      <div class="profile-section-heading">
+        <div>
+          <p class="eyebrow">SAVED FOR LATER</p>
+          <h2>Recent Bookmarks</h2>
+        </div>
+        <button type="button" @click="navigateTo('/profile/saved')">View all</button>
+      </div>
+      <div v-if="savedPlaces.length" class="results-grid profile-mini-grid">
+        <DestinationResultCard v-for="place in savedPlaces.slice(0, 3)" :key="place.name" :place="place" />
+      </div>
+      <div v-else class="profile-empty-inline">
+        <p>Your bookmarked places will appear here.</p>
+        <NuxtLink to="/explore">Explore Butuan</NuxtLink>
+      </div>
+    </section>
+  </div>
 </template>

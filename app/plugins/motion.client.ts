@@ -17,6 +17,9 @@ const REVEAL_SELECTORS = [
   ".place-info-card",
   ".detail-section-heading",
   ".place-review-grid > .place-review",
+  ".profile-section-heading",
+  ".profile-review-list > .profile-review-card",
+  ".profile-empty-inline",
 ].join(",");
 
 export default defineNuxtPlugin((nuxtApp) => {
