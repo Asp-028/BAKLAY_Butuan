@@ -1,6 +1,10 @@
 <template>
   <div class="app-shell">
-    <AppNavbar />
+    <div class="global-nav">
+      <div class="global-nav-inner">
+        <AppNavbar />
+      </div>
+    </div>
     <slot />
     <AppFooter />
     <FavoriteLoginPrompt />

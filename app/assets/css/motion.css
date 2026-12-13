@@ -267,3 +267,95 @@ a {
   animation-duration: 360ms;
   animation-timing-function: var(--ease-in-out);
 }
+
+/* --- Navigation ------------------------------------------------------- */
+
+/* Pages fade and rise slightly as they change. */
+.page-enter-active,
+.layout-enter-active {
+  transition:
+    opacity 320ms var(--ease-out),
+    translate 320ms var(--ease-out);
+}
+
+.page-leave-active,
+.layout-leave-active {
+  transition: opacity 160ms ease-in;
+}
+
+.page-enter-from,
+.page-leave-to,
+.layout-enter-from,
+.layout-leave-to {
+  opacity: 0;
+}
+
+/* The navigation underline grows from the left. */
+.nav-links a::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 8px;
+  left: 0;
+  height: 2px;
+  background: var(--forest, #2e3d19);
+  transform-origin: left;
+  scale: 0 1;
+  transition: scale var(--duration-base) var(--ease-out);
+}
+
+.nav-links a:hover::after,
+.nav-links a.active::after,
+.nav-links a.is-active::after {
+  scale: 1 1;
+}
+
+/* The bar casts a soft shadow once the page scrolls. */
+.global-nav {
+  transition: box-shadow var(--duration-base) ease;
+}
+
+.global-nav[data-scrolled] {
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--theme-forest) 14%, transparent),
+    0 12px 30px -18px rgb(17 27 10 / 35%);
+}
+
+/* Anchored content clears the sticky bar. */
+:target,
+#main-content {
+  scroll-margin-top: 96px;
+}
+
+.menu-button svg {
+  transition: rotate var(--duration-base) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-enter-from,
+  .layout-enter-from {
+    translate: 0 10px;
+  }
+
+  .menu-button[aria-expanded="true"] svg {
+    rotate: 90deg;
+  }
+
+  .mobile-nav {
+    transform-origin: top right;
+    animation: rise-in var(--duration-base) var(--ease-out);
+  }
+
+  .mobile-nav > * {
+    animation: fade-up-small 360ms var(--ease-out) backwards;
+  }
+
+  .mobile-nav > :nth-child(2) { animation-delay: 25ms; }
+  .mobile-nav > :nth-child(3) { animation-delay: 50ms; }
+  .mobile-nav > :nth-child(4) { animation-delay: 75ms; }
+  .mobile-nav > :nth-child(5) { animation-delay: 100ms; }
+  .mobile-nav > :nth-child(6) { animation-delay: 125ms; }
+  .mobile-nav > :nth-child(7) { animation-delay: 150ms; }
+  .mobile-nav > :nth-child(8) { animation-delay: 175ms; }
+  .mobile-nav > :nth-child(n + 9) { animation-delay: 200ms; }
+}

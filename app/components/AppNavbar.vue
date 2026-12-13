@@ -1,8 +1,11 @@
 <script setup lang="ts">
 const { user, profileImage, displayName, logout } = useSession();
 const { theme } = useTheme();
+const route = useRoute();
 
 const accountOpen = ref(false);
+const mobileOpen = ref(false);
+const navbar = ref<HTMLElement | null>(null);
 
 const logoSrc = computed(() =>
   theme.value === "dark"
@@ -10,19 +13,58 @@ const logoSrc = computed(() =>
     : "/images/branding/baklay-butuan-logo.webp",
 );
 
-function closeAccountMenu() {
+const mobileLinks = [
+  { to: "/", label: "Home", icon: "home" },
+  { to: "/explore", label: "Directory", icon: "pin" },
+  { to: "/community", label: "Community", icon: "users" },
+] as const;
+
+const accountLinks = [
+  { to: "/profile", label: "My Profile", icon: "user" },
+  { to: "/profile/reviews", label: "My Reviews", icon: "review" },
+  { to: "/profile/saved", label: "Saved Places", icon: "bookmark" },
+] as const;
+
+function closeMenus() {
   accountOpen.value = false;
+  mobileOpen.value = false;
 }
 
 function signOut() {
   logout();
-  closeAccountMenu();
+  closeMenus();
   navigateTo("/login");
 }
+
+// Close the mobile menu on outside press or Escape.
+function onPointerDown(event: PointerEvent) {
+  if (!navbar.value?.contains(event.target as Node)) mobileOpen.value = false;
+}
+
+function onKeyDown(event: KeyboardEvent) {
+  if (event.key === "Escape") mobileOpen.value = false;
+}
+
+watch(mobileOpen, (open) => {
+  if (open) {
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+  } else {
+    document.removeEventListener("pointerdown", onPointerDown);
+    document.removeEventListener("keydown", onKeyDown);
+  }
+});
+
+watch(() => route.fullPath, closeMenus);
+
+onBeforeUnmount(() => {
+  document.removeEventListener("pointerdown", onPointerDown);
+  document.removeEventListener("keydown", onKeyDown);
+});
 </script>
 
 <template>
-  <header class="navbar">
+  <header ref="navbar" class="navbar">
     <NuxtLink class="brand" to="/" aria-label="Baklay Butuan home">
       <img alt="Baklay Butuan — Wander, Discover, Connect" class="brand-logo" :src="logoSrc" />
     </NuxtLink>
@@ -33,14 +75,14 @@ function signOut() {
     </nav>
     <div class="nav-actions">
       <div v-if="user" class="account-control">
-        <NuxtLink aria-label="Open My Profile" class="profile-avatar-link" to="/profile" @click="closeAccountMenu">
+        <NuxtLink aria-label="Open My Profile" class="profile-avatar-link" to="/profile" @click="closeMenus">
           <UserAvatar :image="profileImage" :name="displayName" size="small" />
         </NuxtLink>
         <button class="account-button" type="button" @click="accountOpen = !accountOpen">{{ displayName }}</button>
         <div v-if="accountOpen" class="account-menu">
-          <NuxtLink to="/profile" @click="closeAccountMenu">Profile</NuxtLink>
-          <NuxtLink to="/profile/saved" @click="closeAccountMenu">Saved Places</NuxtLink>
-          <NuxtLink to="/profile/reviews" @click="closeAccountMenu">My Reviews</NuxtLink>
+          <NuxtLink to="/profile" @click="closeMenus">Profile</NuxtLink>
+          <NuxtLink to="/profile/saved" @click="closeMenus">Saved Places</NuxtLink>
+          <NuxtLink to="/profile/reviews" @click="closeMenus">My Reviews</NuxtLink>
           <ThemeToggle variant="menu" />
           <button type="button" @click="signOut">Log out</button>
         </div>
@@ -50,5 +92,43 @@ function signOut() {
         <NuxtLink class="signup-button" to="/register">Sign up</NuxtLink>
       </template>
     </div>
+    <button
+      :aria-expanded="mobileOpen"
+      :aria-label="mobileOpen ? 'Close navigation menu' : 'Open navigation menu'"
+      class="menu-button"
+      type="button"
+      @click="mobileOpen = !mobileOpen"
+    >
+      <AppIcon name="menu" :size="23" />
+    </button>
+    <nav v-if="mobileOpen" class="mobile-nav" aria-label="Mobile navigation">
+      <NuxtLink
+        v-for="link in mobileLinks"
+        :key="link.to"
+        :class="{ 'is-active': route.path === link.to }"
+        :to="link.to"
+        @click="closeMenus"
+      >
+        <AppIcon :name="link.icon" :size="18" />
+        <span>{{ link.label }}</span>
+      </NuxtLink>
+      <div class="mobile-nav-divider" role="separator" />
+      <NuxtLink
+        v-for="link in accountLinks"
+        :key="link.to"
+        :class="{ 'is-active': route.path === link.to }"
+        :to="link.to"
+        @click="closeMenus"
+      >
+        <AppIcon :name="link.icon" :size="18" />
+        <span>{{ link.label }}</span>
+      </NuxtLink>
+      <div class="mobile-nav-divider" role="separator" />
+      <ThemeToggle variant="mobile" />
+      <button type="button" @click="signOut">
+        <AppIcon name="logout" :size="18" />
+        <span>Log out</span>
+      </button>
+    </nav>
   </header>
 </template>
