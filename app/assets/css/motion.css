@@ -515,3 +515,30 @@ a {
     animation: fade-in 800ms ease 120ms backwards;
   }
 }
+
+/* --- Sign in --------------------------------------------------------- */
+
+.password-field button,
+.auth-switch a {
+  transition:
+    color var(--duration-fast) ease,
+    opacity var(--duration-fast) ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-container {
+    animation: dialog-in 700ms var(--ease-out) backwards;
+  }
+
+  .auth-theme-toggle {
+    animation: fade-in 600ms ease 300ms backwards;
+  }
+
+  .auth-decoration-one {
+    animation: drift 11s ease-in-out infinite;
+  }
+
+  .auth-decoration-two {
+    animation: drift 13s ease-in-out -4s infinite reverse;
+  }
+}

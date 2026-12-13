@@ -41,6 +41,7 @@ app/
   composables/  shared state (session, theme, favorites, reviews)
   data/         sample destinations and reviews
   layouts/      page shells
+  middleware/   route guards (sign-in gate)
   pages/        routes
   plugins/      start-up helpers (saved theme, motion)
   types/        TypeScript types

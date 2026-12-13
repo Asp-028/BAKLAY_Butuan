@@ -4,7 +4,5 @@ useHead({ title: "Log in · Baklay Butuan" });
 </script>
 
 <template>
-  <main class="auth-page">
-    <h1>Welcome back</h1>
-  </main>
+  <AuthForm mode="login" />
 </template>
