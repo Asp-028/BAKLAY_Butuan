@@ -1,0 +1,86 @@
+/* Site footer: uses the heritage palette so it continues the deep blue band. */
+.site-footer {
+  color: var(--theme-lavender);
+  background: var(--theme-deep-blue);
+  border-top: 1px solid color-mix(in srgb, var(--theme-lavender) 14%, transparent);
+  padding: 64px 30px 36px;
+}
+
+.site-footer-inner,
+.site-footer-legal {
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+.site-footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 40px;
+}
+
+.site-footer-brand {
+  max-width: 420px;
+}
+
+.site-footer-brand img {
+  width: 172px;
+  height: auto;
+}
+
+.site-footer-brand p {
+  margin: 18px 0 0;
+  color: var(--theme-travel-blue);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.site-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  padding-top: 8px;
+}
+
+.site-footer-links a {
+  padding: 4px 0;
+  border-bottom: 1px solid transparent;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.site-footer-links a:hover {
+  border-bottom-color: var(--theme-coral);
+}
+
+.site-footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid color-mix(in srgb, var(--theme-lavender) 14%, transparent);
+  color: var(--theme-travel-blue);
+  font-size: 12px;
+}
+
+.site-footer-legal p {
+  margin: 0;
+}
+
+@media (max-width: 680px) {
+  .site-footer {
+    padding: 48px 18px 28px;
+  }
+
+  .site-footer-inner {
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .site-footer-links {
+    gap: 10px 24px;
+  }
+}

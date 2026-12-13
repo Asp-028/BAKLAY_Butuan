@@ -42,6 +42,7 @@ app/
   data/         sample destinations and reviews
   layouts/      page shells
   pages/        routes
+  plugins/      start-up helpers (saved theme)
   types/        TypeScript types
   utils/        helpers
 public/images/  photos and logos

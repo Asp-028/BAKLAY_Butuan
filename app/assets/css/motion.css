@@ -103,3 +103,167 @@
     opacity: 1 !important;
   }
 }
+
+/* --- Components ------------------------------------------------------- */
+
+a {
+  transition: color var(--duration-fast) ease;
+}
+
+:is(input, select, textarea) {
+  transition:
+    border-color var(--duration-fast) ease,
+    box-shadow var(--duration-fast) ease,
+    background-color var(--duration-fast) ease;
+}
+
+/* Buttons: colors always fade; lift and press need motion. */
+:is(
+    .primary-button,
+    .secondary-button,
+    .signup-button,
+    .nav-text-button,
+    .heritage-button,
+    .clear-button,
+    .back-button,
+    .profile-upload,
+    .featured-carousel-controls button,
+    .filter-button,
+    .forgot-button,
+    .review-delete,
+    .profile-remove
+  ) {
+  transition:
+    background-color var(--duration-fast) ease,
+    color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    box-shadow var(--duration-base) var(--ease-out),
+    translate var(--duration-base) var(--ease-out),
+    scale var(--duration-fast) ease;
+}
+
+:is(.primary-button, .heritage-button, .featured-heading-actions a, .review-place, .text-link) svg {
+  transition: translate var(--duration-base) var(--ease-out);
+}
+
+.account-menu :is(a, button),
+.suggestion,
+.site-footer-links a {
+  transition:
+    background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    color var(--duration-fast) ease;
+}
+
+/* Photos fade in once they have loaded. */
+.place-image img {
+  transition:
+    opacity 450ms ease,
+    scale var(--duration-slow) var(--ease-out);
+}
+
+.place-image img:not([data-loaded]) {
+  opacity: 0;
+  transition: none;
+}
+
+.favorite-button svg {
+  transition:
+    scale var(--duration-base) var(--ease-spring),
+    fill var(--duration-fast) ease;
+}
+
+.profile-avatar-link .user-avatar {
+  transition:
+    scale var(--duration-base) var(--ease-spring),
+    box-shadow var(--duration-base) ease;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.primary-button, .signup-button, .heritage-button, .profile-upload):hover {
+    translate: 0 -2px;
+    box-shadow: 0 10px 22px -10px rgb(17 27 10 / 45%);
+  }
+
+  :is(.secondary-button, .nav-text-button, .back-button, .featured-carousel-controls button, .filter-button):hover,
+  .clear-button:not(:disabled):hover {
+    translate: 0 -1px;
+  }
+
+  :is(.primary-button, .heritage-button, .featured-heading-actions a, .review-place):hover svg,
+  :is(.place-card-link, .result-card-link):hover .text-link svg {
+    translate: 3px 0;
+  }
+
+  .place-card {
+    transition: translate var(--duration-base) var(--ease-out);
+  }
+
+  .place-card:hover {
+    translate: 0 -3px;
+  }
+
+  :is(.place-card, .result-card):hover .place-image img {
+    scale: 1.045;
+  }
+
+  .profile-avatar-link:hover .user-avatar {
+    scale: 1.06;
+  }
+
+  .modal-close {
+    transition: rotate var(--duration-base) var(--ease-out);
+  }
+
+  .modal-close:hover {
+    rotate: 90deg;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(
+      .primary-button,
+      .secondary-button,
+      .signup-button,
+      .heritage-button,
+      .clear-button:not(:disabled),
+      .back-button,
+      .profile-upload,
+      .featured-carousel-controls button,
+      .filter-button,
+      .menu-button,
+      .account-button
+    ):active {
+    scale: 0.97;
+    translate: 0 0;
+  }
+
+  .favorite-button:active svg {
+    scale: 0.78;
+  }
+
+  .account-menu {
+    transform-origin: top right;
+    animation: rise-in var(--duration-base) var(--ease-out);
+  }
+
+  .suggestions {
+    transform-origin: top center;
+    animation: rise-in var(--duration-base) var(--ease-out);
+  }
+
+  .modal-backdrop {
+    animation: fade-in var(--duration-base) ease-out;
+  }
+
+  .modal-backdrop > [role="dialog"] {
+    animation: dialog-in 380ms var(--ease-out);
+  }
+}
+
+/* Cross-fade when switching between light and dark mode. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 360ms;
+  animation-timing-function: var(--ease-in-out);
+}

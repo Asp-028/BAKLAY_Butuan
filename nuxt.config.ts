@@ -11,6 +11,7 @@ export default defineNuxtConfig({
   css: [
     "~/assets/css/reset.css",
     "~/assets/css/main.css",
+    "~/assets/css/footer.css",
     "~/assets/css/motion.css",
   ],
 

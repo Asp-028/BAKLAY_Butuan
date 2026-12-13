@@ -48,3 +48,24 @@ export interface Profile {
 }
 
 export type Theme = "light" | "dark";
+
+export type IconName =
+  | "arrow"
+  | "bed"
+  | "camera"
+  | "coffee"
+  | "compass"
+  | "cutlery"
+  | "home"
+  | "image"
+  | "bookmark"
+  | "logout"
+  | "menu"
+  | "moon"
+  | "pin"
+  | "review"
+  | "search"
+  | "star"
+  | "sun"
+  | "user"
+  | "users";
