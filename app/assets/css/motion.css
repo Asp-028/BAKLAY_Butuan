@@ -579,3 +579,23 @@ a {
   .profile-header > div:last-child > :nth-child(4) { animation-delay: 150ms; }
   .profile-header > div:last-child > :nth-child(n + 5) { animation-delay: 200ms; }
 }
+
+/* --- Small screens ---------------------------------------------------- */
+
+@media (max-width: 680px) and (prefers-reduced-motion: no-preference) {
+  /* Shorter, quicker entrances on phones. */
+  [data-reveal="shown"] {
+    animation-duration: 550ms;
+  }
+}
+
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  /* Tap feedback where there is no hover. */
+  :is(.result-card, .place-card, .category, .feed-card):active {
+    scale: 0.99;
+  }
+
+  :is(.result-card, .place-card, .category, .feed-card) {
+    transition: scale var(--duration-fast) ease;
+  }
+}
