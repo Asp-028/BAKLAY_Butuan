@@ -1732,6 +1732,252 @@ blockquote {
   gap: 10px;
 }
 
+.detail-page {
+  padding: 0 0 110px;
+}
+
+.detail-header {
+  padding-top: 52px;
+  padding-bottom: 34px;
+}
+
+.back-button {
+  min-height: 42px;
+  margin-bottom: 35px;
+  padding: 0;
+  color: var(--forest);
+  border: 0;
+  border-bottom: 1px solid var(--forest);
+  background: transparent;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.detail-heading,
+.detail-section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 30px;
+}
+
+.detail-heading h1 {
+  max-width: 900px;
+  margin: 0;
+  font-family: "DM Serif Display", serif;
+  font-size: clamp(52px, 6vw, 86px);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+}
+
+.detail-location {
+  margin: 18px 0 0;
+  color: var(--moss);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.detail-rating {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 2px 7px;
+  min-width: 140px;
+  padding: 17px;
+  color: var(--forest);
+  background: var(--seafoam);
+}
+
+.detail-rating svg {
+  fill: var(--moss);
+}
+
+.detail-rating strong {
+  font-family: "DM Serif Display", serif;
+  font-size: 25px;
+  font-weight: 400;
+}
+
+.detail-rating span {
+  grid-column: 1 / -1;
+  color: var(--moss);
+  font-size: 10px;
+}
+
+.detail-gallery {
+  display: grid;
+  grid-template-columns: 1fr 110px;
+  gap: 12px;
+}
+
+.detail-gallery > .image-placeholder,
+.detail-gallery > .place-image {
+  min-height: 520px;
+  aspect-ratio: 1.95 / 1;
+  border-radius: 8px;
+}
+
+.gallery-thumbnails {
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.gallery-thumbnails button {
+  min-height: 0;
+  overflow: hidden;
+  padding: 3px;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.gallery-thumbnails button.is-active {
+  border-color: var(--forest);
+}
+
+.gallery-thumbnails .image-placeholder,
+.gallery-thumbnails .place-image {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  font-size: 9px;
+}
+
+.gallery-thumbnails svg {
+  display: none;
+}
+
+.detail-content {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: clamp(50px, 8vw, 120px);
+  padding-top: 75px;
+  padding-bottom: 85px;
+}
+
+.detail-main h2,
+.detail-section-heading h2 {
+  margin: 0;
+  font-family: "DM Serif Display", serif;
+  font-size: clamp(36px, 4vw, 51px);
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.detail-main > p:not(.eyebrow) {
+  max-width: 740px;
+  color: var(--moss);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.place-info-card {
+  padding: 26px;
+  background: var(--seafoam);
+}
+
+.place-info-card h3 {
+  margin: 0 0 22px;
+  font-family: "DM Serif Display", serif;
+  font-size: 25px;
+  font-weight: 400;
+}
+
+.place-info-card dl,
+.place-info-card dd {
+  margin: 0;
+}
+
+.place-info-card dl > div {
+  padding: 13px 0;
+  border-top: 1px solid color-mix(in srgb, var(--forest) 14%, transparent);
+}
+
+.place-info-card dt {
+  margin-bottom: 4px;
+  color: var(--moss);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.place-info-card dd {
+  font-size: 12px;
+}
+
+.place-info-card small {
+  display: block;
+  margin-top: 15px;
+  color: var(--moss);
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.detail-reviews {
+  padding-top: 75px;
+  border-top: 1px solid color-mix(in srgb, var(--forest) 18%, transparent);
+}
+
+.place-review-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 30px;
+}
+
+.place-review {
+  padding: 25px;
+  border: 1px solid color-mix(in srgb, var(--forest) 15%, transparent);
+  border-radius: 7px;
+}
+
+.place-review > h3 {
+  margin: 22px 0 8px;
+  font-family: "DM Serif Display", serif;
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.place-review > p {
+  margin: 18px 0 0;
+  color: var(--moss);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.place-review > .image-placeholder {
+  min-height: 160px;
+  margin-top: 20px;
+}
+
+.place-review > .review-photo-gallery {
+  min-height: 160px;
+  margin-top: 20px;
+  border-radius: 6px;
+}
+
+.compact-empty {
+  min-height: 210px;
+  margin-top: 30px;
+}
+
+.related-section {
+  padding-top: 95px;
+}
+
+.related-section .results-grid {
+  margin-top: 30px;
+}
+
+.detail-not-found {
+  margin-top: 80px;
+}
+
 @media (max-width: 1180px) {
   .global-nav .navbar {
     min-height: 68px;
@@ -2014,8 +2260,25 @@ blockquote {
   background: var(--seafoam, #c4dfd8);
 }
 
+.detail-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.detail-actions .favorite-button {
+  position: static;
+  width: 48px;
+  height: 48px;
+}
+
 body {
   overflow-x: hidden;
+}
+
+.balangay-main img {
+  object-fit: cover;
+  object-position: center;
 }
 
 @media (max-width: 1180px) {
@@ -2047,4 +2310,67 @@ body {
   .global-nav-inner {
     padding-inline: 12px;
   }
+}
+
+/* Uploaded-photo detail galleries */
+.detail-gallery--bood,
+.detail-gallery--almont,
+.detail-gallery--margies,
+.detail-gallery--balangay {
+  position: relative;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) clamp(96px, 10vw, 132px);
+  align-items: stretch;
+  gap: clamp(10px, 1.2vw, 16px);
+}
+
+.detail-gallery--bood > .place-image,
+.detail-gallery--almont > .place-image,
+.detail-gallery--margies > .place-image,
+.detail-gallery--balangay > .place-image {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+}
+
+.detail-gallery--bood .gallery-thumbnails,
+.detail-gallery--almont .gallery-thumbnails,
+.detail-gallery--margies .gallery-thumbnails,
+.detail-gallery--balangay .gallery-thumbnails {
+  min-width: 0;
+  gap: clamp(7px, 0.8vw, 10px);
+}
+
+.detail-gallery--bood .gallery-thumbnails {
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+}
+
+.detail-gallery--almont .gallery-thumbnails,
+.detail-gallery--margies .gallery-thumbnails,
+.detail-gallery--balangay .gallery-thumbnails {
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+}
+
+.detail-gallery--bood .gallery-thumbnails button,
+.detail-gallery--almont .gallery-thumbnails button,
+.detail-gallery--margies .gallery-thumbnails button,
+.detail-gallery--balangay .gallery-thumbnails button {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 8px;
+}
+
+.detail-gallery--bood .gallery-thumbnails .place-image,
+.detail-gallery--almont .gallery-thumbnails .place-image,
+.detail-gallery--margies .gallery-thumbnails .place-image,
+.detail-gallery--balangay .gallery-thumbnails .place-image {
+  overflow: hidden;
+  border-radius: 5px;
+}
+
+.favorite-button--bood-gallery {
+  display: none;
 }

@@ -13,6 +13,10 @@ const REVEAL_SELECTORS = [
   ".results-grid > .result-card",
   ".feed-toolbar",
   ".review-feed > .feed-card",
+  ".detail-main",
+  ".place-info-card",
+  ".detail-section-heading",
+  ".place-review-grid > .place-review",
 ].join(",");
 
 export default defineNuxtPlugin((nuxtApp) => {

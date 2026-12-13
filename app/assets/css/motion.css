@@ -483,3 +483,35 @@ a {
       nudge 380ms ease;
   }
 }
+
+/* --- Destination details ---------------------------------------------- */
+
+.gallery-thumbnails button {
+  transition:
+    border-color var(--duration-fast) ease,
+    translate var(--duration-base) var(--ease-out);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .gallery-thumbnails button:hover {
+    translate: 0 -2px;
+  }
+
+  .gallery-thumbnails button:hover .place-image img {
+    scale: 1.06;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .detail-header > * {
+    animation: fade-up 650ms var(--ease-out) backwards;
+  }
+
+  .detail-header > :nth-child(2) {
+    animation-delay: 80ms;
+  }
+
+  .detail-gallery {
+    animation: fade-in 800ms ease 120ms backwards;
+  }
+}
