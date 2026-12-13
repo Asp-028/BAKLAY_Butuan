@@ -1,6 +1,15 @@
 <template>
-  <main>
-    <h1>Baklay Butuan</h1>
-    <p>Wander · Discover · Connect</p>
-  </main>
+  <div>
+    <section id="explore" class="greenery-section">
+      <div class="greenery-shell">
+        <main>
+          <HomeHero />
+          <HomeCategoryGrid />
+          <HomeFeaturedPlaces />
+          <HomeCommunityHighlight />
+        </main>
+      </div>
+    </section>
+    <HomeHeritageSection />
+  </div>
 </template>
