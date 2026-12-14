@@ -3900,6 +3900,442 @@ body {
   display: none;
 }
 
+
+/* ==================================================
+   Featured Places — API-backed responsive carousel
+   ================================================== */
+
+.featured-section {
+  min-width: 0;
+}
+
+/* Enable carousel navigation across screen sizes. */
+.featured-section .featured-carousel-controls {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.featured-section .featured-carousel-controls button {
+  flex-shrink: 0;
+}
+
+.featured-section .featured-carousel-controls button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Desktop: four visible cards in a scrollable row. */
+.featured-section .featured-grid {
+  display: grid;
+  grid-template-columns: none;
+  grid-template-rows: auto;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 60px) / 4);
+  gap: 20px;
+
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+
+  padding-top: 5px;
+  padding-bottom: 16px;
+
+  scrollbar-width: thin;
+  scrollbar-color: var(--moss) transparent;
+}
+
+/* Keep each destination card within its own column. */
+.featured-section .place-card {
+  position: relative;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.featured-section .place-card-link {
+  display: block;
+  min-width: 0;
+}
+
+/* Consistent dimensions for photographs and placeholders. */
+.featured-section .place-card-link > .place-image,
+.featured-section .place-card-link > .image-placeholder {
+  width: 100%;
+  aspect-ratio: 1.56 / 1;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.featured-section .place-card-link > .image-placeholder {
+  box-sizing: border-box;
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+
+/* Prevent destination names and ratings from overlapping. */
+.featured-section .place-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+}
+
+.featured-section .place-details > div {
+  min-width: 0;
+}
+
+.featured-section .place-details h3 {
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+
+.featured-section .place-location {
+  overflow-wrap: anywhere;
+}
+
+.featured-section .rating {
+  white-space: nowrap;
+  align-self: start;
+}
+
+/* Tablet: three visible cards. */
+@media (max-width: 1100px) {
+  .featured-section .featured-grid {
+    grid-auto-columns: calc((100% - 32px) / 3);
+    gap: 16px;
+  }
+}
+
+/* Small tablet: two visible cards. */
+@media (max-width: 768px) {
+  .featured-section .featured-grid {
+    grid-auto-columns: calc((100% - 16px) / 2);
+  }
+
+  .featured-section .section-heading {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .featured-section .featured-heading-actions {
+    flex-wrap: wrap;
+  }
+}
+
+/* Mobile: one full card with a preview of the next. */
+@media (max-width: 540px) {
+  .featured-section .featured-grid {
+    grid-auto-columns: 84%;
+    gap: 14px;
+  }
+
+  .featured-section .section-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .featured-section .featured-heading-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .featured-section .place-details h3 {
+    font-size: 20px;
+  }
+
+  .featured-section .place-card-link > .place-image,
+  .featured-section .place-card-link > .image-placeholder {
+    aspect-ratio: 1.36 / 1;
+  }
+}
+
+/* ==================================================
+   Targeted responsive cleanup
+   ================================================== */
+
+.greenery-section,
+.directory-page,
+.page-width,
+.detail-heading,
+.detail-heading > div,
+.detail-actions,
+.detail-gallery,
+.detail-content,
+.detail-main,
+.place-info-card {
+  min-width: 0;
+}
+
+.detail-gallery > .place-image,
+.detail-gallery > .image-placeholder,
+.gallery-thumbnails {
+  min-width: 0;
+}
+
+.detail-gallery > .place-image,
+.detail-gallery > .image-placeholder {
+  width: 100%;
+}
+
+/* Keep mobile hero content separated from the background artwork and note. */
+@media (max-width: 768px) {
+  .hero {
+    min-height: 0;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-end;
+    padding: 52px 24px 24px;
+  }
+
+  .hero-copy {
+    width: 100%;
+    max-width: 610px;
+    margin: 0;
+    padding: 28px;
+  }
+
+  .hero h1 {
+    font-size: clamp(48px, 10vw, 72px);
+  }
+
+  .hero-note {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    align-self: flex-end;
+    min-width: 0;
+    margin-top: 16px;
+  }
+
+  .category-grid {
+    width: calc(100% - 48px);
+    margin: -28px auto 72px;
+  }
+}
+
+@media (max-width: 540px) {
+  .hero {
+    padding: 36px 18px 18px;
+  }
+
+  .hero-copy {
+    padding: 22px 18px;
+  }
+
+  .hero h1 {
+    font-size: clamp(44px, 15vw, 62px);
+  }
+
+  .hero-description {
+    margin: 20px 0 24px;
+    font-size: 15px;
+  }
+
+  .search-bar {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .search-bar input {
+    flex: 1 1 calc(100% - 42px);
+  }
+
+  .search-bar button {
+    width: 100%;
+    min-height: 46px;
+  }
+
+  .category-grid {
+    width: calc(100% - 36px);
+    margin: -20px auto 64px;
+  }
+
+  .category {
+    padding: 12px;
+  }
+}
+
+/* Directory: three columns on desktop, two on tablet, one on mobile. */
+@media (max-width: 1100px) {
+  .results-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .page-width {
+    width: calc(100% - 36px);
+  }
+
+  .results-heading,
+  .results-controls,
+  .detail-section-heading {
+    flex-wrap: wrap;
+  }
+
+  .results-controls {
+    align-items: stretch;
+  }
+
+  .results-controls .filter-row {
+    flex-basis: 100%;
+  }
+
+  .results-controls .rating-filter,
+  .results-controls .clear-button {
+    flex: 1 1 auto;
+  }
+
+  .results-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .result-card-content {
+    padding: 18px;
+  }
+
+  .result-card-topline {
+    flex-wrap: wrap;
+  }
+
+  .result-card-content h3 {
+    overflow-wrap: anywhere;
+  }
+
+  .result-card-content > p {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Destination detail: stack and resize without changing desktop composition. */
+@media (max-width: 680px) {
+  .detail-header {
+    padding-top: 34px;
+    padding-bottom: 24px;
+  }
+
+  .back-button {
+    margin-bottom: 24px;
+  }
+
+  .detail-heading {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 22px;
+  }
+
+  .detail-heading h1 {
+    font-size: clamp(42px, 13vw, 62px);
+    overflow-wrap: anywhere;
+  }
+
+  .detail-actions {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .detail-rating {
+    min-width: 0;
+  }
+
+  .detail-gallery {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .detail-gallery > .image-placeholder,
+  .detail-gallery > .place-image,
+  .detail-gallery--bood > .place-image,
+  .detail-gallery--almont > .place-image,
+  .detail-gallery--margies > .place-image,
+  .detail-gallery--balangay > .place-image {
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+  }
+
+  .gallery-thumbnails,
+  .detail-gallery--bood .gallery-thumbnails,
+  .detail-gallery--almont .gallery-thumbnails,
+  .detail-gallery--margies .gallery-thumbnails,
+  .detail-gallery--balangay .gallery-thumbnails {
+    height: 82px;
+    grid-template-rows: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .detail-gallery--bood .gallery-thumbnails {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .detail-content {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 34px;
+    padding-top: 48px;
+    padding-bottom: 60px;
+  }
+
+  .detail-main h2,
+  .detail-section-heading h2 {
+    overflow-wrap: anywhere;
+  }
+
+  .place-info-card {
+    padding: 22px;
+  }
+
+  .detail-section-heading {
+    align-items: flex-start;
+    gap: 20px;
+  }
+}
+
+/* API-backed Saved Places feedback */
+.favorite-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.saved-places-notice {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 100;
+  width: min(340px, calc(100% - 40px));
+  padding: 16px;
+  border: 1px solid #dc2626;
+  border-radius: 12px;
+  background: #fff7f7;
+  color: #991b1b;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 12%);
+}
+
+.saved-places-notice p {
+  margin: 0 0 12px;
+  color: inherit;
+}
+
+
+/* API-backed review verification indicator */
+.review-verification {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px 10px;
+  margin: 8px 0;
+  border: 1px solid currentColor;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
 @media (max-width: 760px) {
   .detail-gallery--bood,
   .detail-gallery--almont,
@@ -3924,6 +4360,7 @@ body {
     width: 100%;
     min-width: 0;
     display: grid;
+    height: auto;
     grid-auto-columns: clamp(88px, 28vw, 120px);
     grid-auto-flow: column;
     grid-template-columns: none;
@@ -4042,5 +4479,51 @@ body {
     width: 40px;
     height: 40px;
     flex: 0 0 auto;
+  }
+}
+
+/* Heritage: constrain intrinsic grid and image sizing on narrow screens. */
+@media (max-width: 980px) {
+  .heritage-shell {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+
+  .heritage-copy,
+  .heritage-visual {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .heritage-copy h2,
+  .heritage-copy > p {
+    overflow-wrap: anywhere;
+  }
+
+  .heritage-visual > .image-placeholder,
+  .heritage-visual > .place-image {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 680px) {
+  .heritage-copy h2 {
+    font-size: clamp(34px, 8vw, 47px);
+  }
+
+  .heritage-visual > .image-placeholder,
+  .heritage-visual > .place-image {
+    min-height: 0;
+    aspect-ratio: 1.3 / 1;
+  }
+
+  .heritage-button {
+    max-width: 100%;
+  }
+
+  .heritage-tag {
+    max-width: calc(100% - 24px);
   }
 }

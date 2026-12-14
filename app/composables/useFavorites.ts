@@ -1,36 +1,80 @@
-/** Saved places for the signed-in account. */
+
+import { computed } from "vue";
+import { storeToRefs } from "pinia";
+import { useAuthStore } from "~/stores/auth";
+import { useSavedPlaceStore } from "~/stores/saved-place";
+
 export function useFavorites() {
-  const user = useUserState();
-  const favorites = useFavoritesState();
-  const pendingFavorite = usePendingFavoriteState();
+  const authStore = useAuthStore();
+  const savedPlaceStore = useSavedPlaceStore();
+
+  const { savedPlaces, loading, error } =
+    storeToRefs(savedPlaceStore);
+
   const favoritePrompt = useFavoritePromptState();
 
-  function persist() {
-    if (user.value) writeJson(storageKeys.favorites(user.value), favorites.value);
+  const favorites = computed(() =>
+    authStore.isClient
+      ? savedPlaces.value.map((place) => place.destinationId)
+      : []
+  );
+
+  const canSave = computed(() => authStore.isClient);
+
+  function isSaved(destinationId: string) {
+    return (
+      authStore.isClient &&
+      savedPlaceStore.isSaved(destinationId)
+    );
   }
 
-  function isSaved(placeName: string) {
-    return Boolean(user.value) && favorites.value.includes(placeName);
-  }
-
-  /** Saves or unsaves a place. Signed-out visitors are asked to sign in first. */
-  function toggleFavorite(placeName: string) {
-    if (!user.value) {
-      pendingFavorite.value = placeName;
+  async function toggleFavorite(
+    destinationId: string,
+    placeName: string
+  ) {
+    if (!authStore.isAuthenticated) {
       favoritePrompt.value = placeName;
       return false;
     }
-    favorites.value = favorites.value.includes(placeName)
-      ? favorites.value.filter((name) => name !== placeName)
-      : [...favorites.value, placeName];
-    persist();
-    return true;
+
+    if (!canSave.value || loading.value) {
+      return false;
+    }
+
+    if (!destinationId.trim()) {
+      return false;
+    }
+
+    if (isSaved(destinationId)) {
+      return await savedPlaceStore.unsavePlace(destinationId);
+    }
+
+    const result =
+      await savedPlaceStore.savePlace(destinationId);
+
+    return result !== null;
+  }
+
+  async function refreshFavorites() {
+    if (!authStore.isClient) return;
+
+    await savedPlaceStore.fetchCurrentUserSavedPlaces();
   }
 
   function dismissFavoritePrompt() {
     favoritePrompt.value = null;
-    pendingFavorite.value = null;
   }
 
-  return { favorites, favoritePrompt, isSaved, toggleFavorite, dismissFavoritePrompt };
+  return {
+    favorites,
+    savedPlaces,
+    favoritePrompt,
+    loading,
+    error,
+    canSave,
+    isSaved,
+    toggleFavorite,
+    refreshFavorites,
+    dismissFavoritePrompt,
+  };
 }

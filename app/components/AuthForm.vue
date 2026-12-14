@@ -1,30 +1,27 @@
+
 <script setup lang="ts">
-import { establishments } from "~/data/establishments";
-import type { Role } from "~/types";
+const props = defineProps<{
+  mode: "login" | "register";
+}>();
 
-// Shared log in / sign up screen. This is a prototype: nothing is sent to a
-// server and no password is stored.
-const props = defineProps<{ mode: "login" | "register" }>();
+const {
+  signIn,
+  register,
+  loading,
+  isAuthenticated,
+  error: authError,
+} = useSession();
 
-const session = useSession();
-const { signIn } = session;
 const { theme } = useTheme();
 
 const isLogin = computed(() => props.mode === "login");
+
 const logoSrc = computed(() =>
   theme.value === "dark"
     ? "/images/branding/baklay-butuan-logo-dark.webp"
-    : "/images/branding/baklay-butuan-logo.webp",
+    : "/images/branding/baklay-butuan-logo.webp"
 );
 
-const roleOptions = [
-  { value: "client", label: "Client: book and message places" },
-  { value: "establishment", label: "Establishment: manage a place" },
-];
-const establishmentNames = establishments.map((place) => place.name);
-
-const role = ref<Role>("client");
-const establishment = ref("");
 const name = ref("");
 const email = ref("");
 const password = ref("");
@@ -33,37 +30,72 @@ const showPassword = ref(false);
 const error = ref("");
 const notice = ref("");
 
-const accountId = computed(() => email.value.trim().toLowerCase());
-
 function validate() {
-  if (!email.value.trim().includes("@")) return "Enter a valid email address.";
-  if (password.value.length < 6) return "Password must contain at least 6 characters.";
-  if (!isLogin.value && !name.value.trim()) return "Enter your name.";
-  if (!isLogin.value && password.value !== confirmation.value) return "Passwords do not match.";
-  if (!isLogin.value && role.value === "establishment" && !establishment.value) {
-    return "Choose the establishment you manage.";
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  if (!emailPattern.test(email.value.trim())) {
+    return "Enter a valid email address.";
   }
-  if (!isLogin.value && readItem(storageKeys.account(accountId.value))) {
-    return "An account with this email already exists. Log in instead.";
+
+  if (!password.value.trim()) {
+    return "Enter your password.";
   }
+
+  if (!isLogin.value) {
+    if (!name.value.trim()) {
+      return "Enter your name.";
+    }
+
+    if (password.value.length < 8) {
+      return "Password must contain at least 8 characters.";
+    }
+
+    if (password.value !== confirmation.value) {
+      return "Passwords do not match.";
+    }
+  }
+
   return "";
 }
 
-function submit() {
+async function submit() {
+  if (loading.value) return;
+
+  notice.value = "";
   error.value = validate();
+
   if (error.value) return;
-  if (isLogin.value) {
-    signIn(accountId.value);
-  } else if (role.value === "establishment") {
-    signIn(accountId.value, name.value.trim(), { role: "establishment", establishment: establishment.value });
-  } else {
-    signIn(accountId.value, name.value.trim(), { role: "client" });
+
+  const payload = {
+    email: email.value.trim().toLowerCase(),
+    password: password.value,
+  };
+
+  const account = isLogin.value
+    ? await signIn(payload)
+    : await register({
+        ...payload,
+        name: name.value.trim(),
+      });
+
+  if (!account || !isAuthenticated.value) {
+    error.value =
+      authError.value ??
+      "Authentication failed. Please try again.";
+    return;
   }
-  navigateTo(session.role.value === "establishment" ? "/bookings" : "/");
+
+  password.value = "";
+  confirmation.value = "";
+
+  // Establishment-specific routing will be enabled
+  // when the bookings interface is API-integrated.
+  await navigateTo("/", { replace: true });
 }
 
 function forgotPassword() {
-  notice.value = "Password recovery is simulated in this prototype. No reset email was sent.";
+  notice.value =
+    "Password recovery is not available in the current mock API.";
 }
 </script>
 
@@ -71,38 +103,52 @@ function forgotPassword() {
   <main class="auth-page">
     <div class="auth-decoration auth-decoration-one" />
     <div class="auth-decoration auth-decoration-two" />
+
     <ThemeToggle variant="auth" />
+
     <section class="auth-container" aria-labelledby="auth-title">
       <NuxtLink class="auth-brand" to="/login">
-        <img alt="Baklay Butuan — Wander, Discover, Connect" :src="logoSrc" />
+        <img
+          alt="Baklay Butuan — Wander, Discover, Connect"
+          :src="logoSrc"
+        />
       </NuxtLink>
-      <p class="eyebrow">PROTOTYPE ACCOUNT</p>
-      <h1 id="auth-title">{{ isLogin ? "Welcome back" : "Join Baklay Butuan" }}</h1>
+
+      <p class="eyebrow">BAKLAY BUTUAN ACCOUNT</p>
+
+      <h1 id="auth-title">
+        {{ isLogin ? "Welcome back" : "Join Baklay Butuan" }}
+      </h1>
+
       <p class="auth-intro">
         {{
           isLogin
             ? "Sign in to continue sharing your Butuan discoveries."
-            : "Create a prototype profile to save and share experiences."
+            : "Create a client account to save and share experiences."
         }}
       </p>
+
       <form class="auth-form" novalidate @submit.prevent="submit">
-        <template v-if="!isLogin">
-          <SelectField v-model="role" label="ACCOUNT TYPE" name="role" :options="roleOptions" />
-          <SelectField
-            v-if="role === 'establishment'"
-            v-model="establishment"
-            label="ESTABLISHMENT"
-            name="establishment"
-            :options="establishmentNames"
-            placeholder="Select the place you manage"
-          />
-        </template>
         <FormField v-if="!isLogin" label="NAME">
-          <input v-model="name" name="name" placeholder="Your display name" type="text" />
+          <input
+            v-model="name"
+            name="name"
+            placeholder="Your display name"
+            type="text"
+            autocomplete="name"
+          />
         </FormField>
+
         <FormField label="EMAIL">
-          <input v-model="email" name="email" placeholder="you@example.com" type="email" />
+          <input
+            v-model="email"
+            name="email"
+            placeholder="you@example.com"
+            type="email"
+            autocomplete="email"
+          />
         </FormField>
+
         <FormField label="PASSWORD">
           <span class="password-field">
             <input
@@ -110,27 +156,79 @@ function forgotPassword() {
               name="password"
               placeholder="Enter your password"
               :type="showPassword ? 'text' : 'password'"
+              :autocomplete="isLogin ? 'current-password' : 'new-password'"
             />
-            <button type="button" @click="showPassword = !showPassword">
+
+            <button
+              type="button"
+              :aria-pressed="showPassword"
+              @click="showPassword = !showPassword"
+            >
               {{ showPassword ? "Hide" : "Show" }}
             </button>
           </span>
         </FormField>
+
         <FormField v-if="!isLogin" label="CONFIRM PASSWORD">
-          <input v-model="confirmation" name="confirmation" placeholder="Repeat your password" type="password" />
+          <input
+            v-model="confirmation"
+            name="confirmation"
+            placeholder="Repeat your password"
+            type="password"
+            autocomplete="new-password"
+          />
         </FormField>
-        <p v-if="error" class="form-error" role="alert">{{ error }}</p>
-        <p v-if="notice" class="form-notice" role="status">{{ notice }}</p>
-        <AppButton class="auth-submit" type="submit">
-          {{ isLogin ? "Log in" : "Create prototype account" }}
+
+        <p v-if="error" class="form-error" role="alert">
+          {{ error }}
+        </p>
+
+        <p v-if="notice" class="form-notice" role="status">
+          {{ notice }}
+        </p>
+
+        <AppButton
+          class="auth-submit"
+          type="submit"
+          :disabled="loading"
+          :aria-busy="loading"
+        >
+          {{
+            loading
+              ? isLogin
+                ? "Logging in..."
+                : "Creating account..."
+              : isLogin
+                ? "Log in"
+                : "Create account"
+          }}
         </AppButton>
       </form>
-      <button v-if="isLogin" class="forgot-button" type="button" @click="forgotPassword">Forgot password?</button>
+
+      <button
+        v-if="isLogin"
+        class="forgot-button"
+        type="button"
+        @click="forgotPassword"
+      >
+        Forgot password?
+      </button>
+
       <p class="auth-switch">
-        {{ isLogin ? "Need an account? " : "Already joined? "
-        }}<NuxtLink :to="isLogin ? '/register' : '/login'">{{ isLogin ? "Sign up" : "Log in" }}</NuxtLink>
+        {{ isLogin ? "Need an account? " : "Already joined? " }}
+        <NuxtLink :to="isLogin ? '/register' : '/login'">
+          {{ isLogin ? "Sign up" : "Log in" }}
+        </NuxtLink>
       </p>
-      <p class="prototype-disclaimer">Prototype only. No account or password is stored or verified.</p>
+
+      <p v-if="!isLogin" class="form-notice">
+        Establishment accounts require authorized provisioning.
+      </p>
+
+      <p class="prototype-disclaimer">
+        Development environment only. Accounts are verified
+        using the mock API. Do not use real passwords.
+      </p>
     </section>
   </main>
 </template>

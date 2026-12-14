@@ -6,6 +6,7 @@ withDefaults(defineProps<{ label: string; options: Option[]; name?: string; plac
   name: undefined,
   placeholder: undefined,
 });
+const controlId = useId();
 const model = defineModel<string>({ required: true });
 
 const valueOf = (option: Option) => (typeof option === "string" ? option : option.value);
@@ -13,7 +14,7 @@ const labelOf = (option: Option) => (typeof option === "string" ? option : optio
 </script>
 
 <template>
-  <label>{{ label }}<select v-model="model" :name="name">
+  <label>{{ label }}<select v-model="model" :id="controlId" :name="name">
       <option v-if="placeholder" disabled value="">{{ placeholder }}</option>
       <option v-for="option in options" :key="valueOf(option)" :value="valueOf(option)">{{ labelOf(option) }}</option>
     </select></label>

@@ -1,9 +1,31 @@
 <script setup lang="ts">
-// Shown when a signed-out visitor tries to save a place.
-const { favoritePrompt, dismissFavoritePrompt } = useFavorites();
+const {
+  favoritePrompt,
+  dismissFavoritePrompt,
+  error,
+  loading,
+  refreshFavorites,
+} = useFavorites();
+
+const authStore = useAuthStore();
 </script>
 
 <template>
+  <div
+    v-if="authStore.isClient && error"
+    class="saved-places-notice"
+    role="alert"
+  >
+    <p>{{ error }}</p>
+
+    <AppButton
+      variant="secondary"
+      :disabled="loading"
+      @click="refreshFavorites"
+    >
+      Refresh bookmarks
+    </AppButton>
+  </div>
   <AppDialog
     v-if="favoritePrompt"
     dialog-class="favorite-prompt"

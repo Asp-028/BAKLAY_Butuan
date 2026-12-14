@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { Review } from "~/types";
+import type { ReviewViewModel } from "~/types";
 
 // Shows the current photo and name for the signed-in author's own reviews.
-const props = defineProps<{ review: Review }>();
+const props = defineProps<{ review: ReviewViewModel }>();
 const { user, profile, profileImage } = useSession();
 const isOwnReview = computed(() => Boolean(user.value) && props.review.authorId === user.value);
 </script>

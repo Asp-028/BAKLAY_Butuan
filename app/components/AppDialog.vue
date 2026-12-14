@@ -1,14 +1,17 @@
 <script setup lang="ts">
 // Modal dialog shell: backdrop, close button and keyboard support.
-defineProps<{ dialogClass: string; labelledby: string }>();
+const props = defineProps<{ dialogClass: string; labelledby: string; closeDisabled?: boolean }>();
 const emit = defineEmits<{ close: [] }>();
 
 const dialog = ref<HTMLElement | null>(null);
-useDialog(dialog, () => emit("close"));
+function requestClose() {
+  if (!props.closeDisabled) emit("close");
+}
+useDialog(dialog, requestClose);
 </script>
 
 <template>
-  <div class="modal-backdrop" role="presentation" @mousedown="emit('close')">
+  <div class="modal-backdrop" role="presentation" @mousedown="requestClose">
     <div
       ref="dialog"
       :aria-labelledby="labelledby"
@@ -18,7 +21,7 @@ useDialog(dialog, () => emit("close"));
       tabindex="-1"
       @mousedown.stop
     >
-      <button aria-label="Close" class="modal-close" type="button" @click="emit('close')">×</button>
+      <button aria-label="Close" class="modal-close" type="button" :disabled="closeDisabled" @click="requestClose">×</button>
       <slot />
     </div>
   </div>

@@ -1,155 +1,195 @@
 <script setup lang="ts">
-import { establishments } from "~/data/establishments";
-import type { Conversation } from "~/types";
+import type { Conversation } from "~/types/messaging";
+import { validMessagingId, messageError } from "~/utils/messaging";
+import { useDestinationService } from "~/services/destination.service";
+import { useAuthService } from "~/services/auth.service";
 
 useHead({ title: "Messages · Baklay Butuan" });
-
-// ?c=<id> opens a thread. ?to=<place slug> and ?booking=<id> open the direct
-// chat with that place or client, which is created by its first message.
 const route = useRoute();
-const { user, role, displayName } = useSession();
-const { bookings } = useBookings();
-const { conversations, unreadIn, startConversation, sendMessage, markRead } = useConversations();
-
-const chatTarget = computed(() => {
-  const booking = bookings.value.find((item) => item.id === route.query.booking);
-  if (booking) {
-    const { establishment, clientId, clientName } = booking;
-    return { establishment, clientId, clientName };
-  }
-  const place = establishments.find((item) => slugify(item.name) === route.query.to);
-  if (!place || !user.value || role.value !== "client") return undefined;
-  return { establishment: place.name, clientId: user.value, clientName: displayName.value };
-});
-
-const active = computed(() => {
-  const target = chatTarget.value;
-  return conversations.value.find((item) =>
-    target
-      ? item.kind === "chat" && item.establishment === target.establishment && item.clientId === target.clientId
-      : item.id === route.query.c,
-  );
-});
-
-const otherParty = (thread: { establishment: string; clientName: string }) =>
-  role.value === "establishment" ? thread.clientName : thread.establishment;
-
-const current = computed(() => active.value ?? chatTarget.value);
-
-const isAnswered = (conversation: Conversation) =>
-  conversation.messages.some((message) => message.from === "establishment");
-
-const kindLabel = (conversation: Conversation) =>
-  conversation.kind === "inquiry"
-    ? `Inquiry · ${conversation.topic} · ${isAnswered(conversation) ? "Answered" : "Open"}`
-    : "Chat";
-
-const sentLabel = (sentAt: number) =>
-  new Date(sentAt).toLocaleString("en-US", {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
-
+const { user, role, isAuthenticated } = useSession();
+const { conversations, selectedConversation, messages, loading, error, refreshConversations, refreshMessages, sendMessage } = useMessaging();
+const destinationService = useDestinationService();
+const authService = useAuthService();
+const requestedId = computed(() => typeof route.query.c === "string" && validMessagingId(route.query.c) ? route.query.c.trim() : "");
+const active = computed(() => ready.value && requestedId.value ? conversations.value.find(item => item.id === requestedId.value) : undefined);
+const history = computed(() => historyReady.value && active.value?.id === selectedConversation.value?.id ? messages.value : []);
+const ready = ref(false);
+const historyReady = ref(false);
+const refreshing = ref(false);
+const listError = ref("");
+const historyError = ref("");
+const destinationNames = ref<Record<string, string>>({});
+const partyNames = ref<Record<string, string>>({});
+const namesWarning = ref(false);
 const draft = ref("");
+const sending = ref(false);
+const sendError = ref("");
+const sendNotice = ref("");
+const composerHelpId = useId();
+const composerId = useId();
+const canSend = computed(() => isAuthenticated.value && !!active.value && historyReady.value && active.value.id === selectedConversation.value?.id && !refreshing.value && !loading.value && !sending.value);
+const log = ref<HTMLElement | null>(null);
+let mounted = false;
+let version = 0;
+let needsRefresh = true;
+const otherId = (item: Conversation) => role.value === "establishment" ? item.clientId : item.establishmentId;
+const otherParty = (item: Conversation) => partyNames.value[otherId(item)] || `${role.value === "establishment" ? "Client" : "Establishment"} ${otherId(item)}`;
+const destinationName = (item: Conversation) => destinationNames.value[item.destinationId] || `Destination ${item.destinationId}`;
+const sentLabel = (value: string) => new Date(value).toLocaleString("en-PH", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
-function send() {
-  const text = draft.value.trim();
-  if (!text) return;
-  if (active.value) sendMessage(active.value.id, text);
-  else if (chatTarget.value) startConversation({ ...chatTarget.value, kind: "chat", topic: "" }, text);
-  draft.value = "";
+async function submitMessage() {
+  const id = active.value?.id;
+  if (!id || !canSend.value) return;
+  sendNotice.value = "";
+  const payload = { conversationId: id, content: draft.value.trim() };
+  sendError.value = messageError(payload);
+  if (sendError.value) return;
+  const request = version;
+  sending.value = true;
+  try {
+    const result = await sendMessage(payload);
+    if (!mounted || request !== version) return;
+    if (result) {
+      draft.value = "";
+      sendNotice.value = "Message sent.";
+    } else {
+      sendError.value = error.value || "Unable to send message. Please retry.";
+    }
+  } catch {
+    if (mounted && request === version) sendError.value = "Unable to send message. Please retry.";
+  } finally {
+    if (mounted && request === version) sending.value = false;
+  }
 }
 
-watch(() => route.fullPath, () => (draft.value = ""));
-
-// Opening a thread, or receiving a message in it, marks it read and scrolls down.
-const log = ref<HTMLElement | null>(null);
-watch(
-  () => [active.value?.id, active.value?.messages.length],
-  async () => {
-    if (active.value) markRead(active.value);
-    await nextTick();
-    log.value?.scrollTo({ top: log.value.scrollHeight });
-  },
-  { immediate: true },
-);
-onMounted(() => log.value?.scrollTo({ top: log.value.scrollHeight }));
+async function refresh() {
+  if (!mounted || !isAuthenticated.value || !user.value || refreshing.value || loading.value || sending.value) return;
+  needsRefresh = false;
+  const request = ++version;
+  refreshing.value = true;
+  ready.value = false;
+  historyReady.value = false;
+  listError.value = "";
+  historyError.value = "";
+  namesWarning.value = false;
+  try {
+    await refreshConversations();
+    if (request !== version) return;
+    listError.value = error.value || "";
+    if (listError.value) return;
+    ready.value = true;
+    const records = conversations.value.slice();
+    const destinationIds = [...new Set(records.map(item => item.destinationId))];
+    const partyIds = [...new Set(records.map(otherId))];
+    const [destinations, parties] = await Promise.all([
+      Promise.allSettled(destinationIds.map(id => destinationService.getDestinationById(id))),
+      Promise.allSettled(partyIds.map(id => authService.getProfile(id))),
+    ]);
+    if (request !== version) return;
+    destinationNames.value = Object.fromEntries(destinations.flatMap((result, i) => result.status === "fulfilled" && result.value?.id === destinationIds[i] ? [[result.value.id, result.value.name]] : []));
+    partyNames.value = Object.fromEntries(parties.flatMap((result, i) => result.status === "fulfilled" && result.value?.id === partyIds[i] && result.value.role === (role.value === "client" ? "establishment" : "client") ? [[result.value.id, result.value.name]] : []));
+    namesWarning.value = destinationIds.some(id => !destinationNames.value[id]) || partyIds.some(id => !partyNames.value[id]);
+    if (route.query.c !== undefined && !active.value) {
+      historyError.value = "This conversation is unavailable to your account.";
+      return;
+    }
+    if (active.value) {
+      const id = active.value.id;
+      await refreshMessages(id);
+      if (request !== version) return;
+      historyError.value = error.value || (selectedConversation.value?.id !== id ? "Unable to load this conversation." : "");
+      historyReady.value = !historyError.value;
+    }
+  } catch {
+    if (request === version) {
+      if (ready.value) historyError.value = "Unable to load messages. Please retry.";
+      else listError.value = "Unable to load conversations. Please retry.";
+    }
+  } finally {
+    if (request === version) refreshing.value = false;
+  }
+}
+watch([user, role, isAuthenticated, () => route.query.c], () => {
+  version++;
+  draft.value = "";
+  sending.value = false;
+  sendError.value = "";
+  sendNotice.value = "";
+  refreshing.value = false;
+  ready.value = false;
+  historyReady.value = false;
+  listError.value = "";
+  historyError.value = "";
+  destinationNames.value = {};
+  partyNames.value = {};
+  namesWarning.value = false;
+  needsRefresh = true;
+}, { flush: "sync" });
+watch([user, role, isAuthenticated, () => route.query.c, loading], () => {
+  if (needsRefresh && !loading.value) void refresh();
+}, { flush: "post" });
+watch([historyReady, () => history.value.length], async () => {
+  await nextTick();
+  log.value?.scrollTo({ top: log.value.scrollHeight });
+});
+onMounted(() => { mounted = true; void refresh(); });
+onBeforeUnmount(() => { mounted = false; version++; });
 </script>
 
 <template>
   <main class="directory-page">
     <section class="activity-page page-width">
-      <p class="eyebrow">INQUIRIES AND CHAT</p>
-      <h1>Messages</h1>
-      <p class="prototype-note">
-        Prototype messages are kept in this browser only. To see replies
-        arrive live, log out in a second tab and sign in to the other account there.
-      </p>
-      <div v-if="conversations.length || current" :class="['messages-layout', { 'has-thread': current }]">
+      <div class="feed-toolbar">
+        <div><p class="eyebrow">PRIVATE CHAT</p><h1>Messages</h1></div>
+        <div class="feed-filters">
+          <AppButton variant="secondary" to="/inquiries">Structured inquiries</AppButton>
+          <AppButton variant="secondary" :disabled="refreshing || loading || sending" @click="refresh">{{ refreshing ? "Refreshing..." : "Refresh messages" }}</AppButton>
+        </div>
+      </div>
+      <p class="prototype-note">Messages are stored in the mock API. Refresh to check for new messages.</p>
+      <p v-if="listError" class="form-error" role="alert">{{ listError }}</p>
+      <p v-if="historyError" class="form-error" role="alert">{{ historyError }}</p>
+      <p v-if="sendError" class="form-error" role="alert">{{ sendError }}</p>
+      <p v-if="sendNotice" role="status">{{ sendNotice }}</p>
+      <p v-if="namesWarning" role="status">Some names could not be loaded. IDs are shown instead.</p>
+      <p v-if="!ready && !listError" role="status">Loading conversations...</p>
+      <div v-if="ready && conversations.length" :class="['messages-layout', { 'has-thread': active }]">
         <nav class="thread-list" aria-label="Conversations">
-          <NuxtLink
-            v-for="conversation in conversations"
-            :key="conversation.id"
-            :aria-current="conversation.id === active?.id ? 'true' : undefined"
-            class="thread-link"
-            :to="`/messages?c=${conversation.id}`"
-          >
-            <span class="thread-link-top">
-              <strong>{{ otherParty(conversation) }}</strong>
-              <span v-if="unreadIn(conversation)" class="count-badge">
-                {{ unreadIn(conversation) }}<span class="sr-only"> unread</span>
-              </span>
-            </span>
-            <small>{{ kindLabel(conversation) }}</small>
-            <span class="thread-preview">{{ conversation.messages.at(-1)?.text }}</span>
+          <NuxtLink v-for="conversation in conversations" :key="conversation.id" :aria-current="conversation.id === active?.id ? 'true' : undefined" class="thread-link" :to="{ path: '/messages', query: { c: conversation.id } }">
+            <span class="thread-link-top"><strong>{{ otherParty(conversation) }}</strong></span>
+            <small>{{ destinationName(conversation) }}</small>
           </NuxtLink>
-          <p v-if="!conversations.length" class="thread-empty">Your conversations will be listed here.</p>
         </nav>
-
-        <section v-if="current" class="thread" aria-labelledby="thread-title">
+        <section v-if="active" class="thread" aria-labelledby="thread-title">
           <header class="thread-header">
             <NuxtLink class="thread-back" to="/messages">← All messages</NuxtLink>
-            <h2 id="thread-title">{{ otherParty(current) }}</h2>
-            <small>{{ active ? kindLabel(active) : "New chat" }}</small>
+            <h2 id="thread-title">{{ otherParty(active) }}</h2>
+            <small>{{ destinationName(active) }}</small>
           </header>
           <div ref="log" class="thread-log" role="log" aria-label="Messages" tabindex="0">
-            <p v-if="!active" class="thread-empty">Say hello to start the conversation.</p>
-            <div
-              v-for="message in active?.messages"
-              :key="message.id"
-              :class="['message', { 'is-mine': message.from === role }]"
-            >
-              <span class="sr-only">{{ message.from === role ? "You" : otherParty(current) }}:</span>
-              <p>{{ message.text }}</p>
-              <small>{{ sentLabel(message.sentAt) }}</small>
+            <p v-if="!historyReady && !historyError" class="thread-empty" role="status">Loading messages...</p>
+            <p v-if="historyReady && !history.length" class="thread-empty">No messages in this conversation yet.</p>
+            <div v-for="message in history" :key="message.id" :class="['message', { 'is-mine': message.senderId === user }]">
+              <span class="sr-only">{{ message.senderId === user ? 'You' : otherParty(active) }}:</span>
+              <p style="white-space: pre-wrap; overflow-wrap: anywhere">{{ message.content }}</p>
+              <small>{{ sentLabel(message.createdAt) }}</small>
             </div>
           </div>
-          <form class="thread-form" @submit.prevent="send">
-            <label class="sr-only" for="message-text">Message</label>
-            <input
-              id="message-text"
-              v-model="draft"
-              autocomplete="off"
-              maxlength="1000"
-              placeholder="Write a message"
-              type="text"
-            />
-            <AppButton type="submit">Send</AppButton>
+          <form v-if="historyReady" class="thread-compose" novalidate @submit.prevent="submitMessage">
+            <FormField label="Your message">
+              <textarea :id="composerId" name="message" v-model="draft" rows="2" required :aria-describedby="composerHelpId" :disabled="!canSend" placeholder="Write a message..." />
+            </FormField>
+            <div class="thread-compose-footer">
+            <small :id="composerHelpId">1-1,000 characters. Emoji and multilingual messages are welcome.</small>
+            <AppButton type="submit" :disabled="!canSend">{{ sending ? "Sending..." : "Send" }}</AppButton>
+            </div>
           </form>
         </section>
         <p v-else class="thread thread-empty">Choose a conversation to read it.</p>
       </div>
-      <div v-else class="no-results compact-empty">
+      <div v-else-if="ready && !refreshing && !loading" class="no-results compact-empty">
         <h2>No messages yet</h2>
-        <p>
-          {{
-            role === "establishment"
-              ? "Inquiries and chats from clients will appear here."
-              : "Send an inquiry or start a chat from any place in the directory."
-          }}
-        </p>
+        <p>{{ role === 'establishment' ? 'Chats from clients will appear here.' : 'Start a chat from an eligible destination in the directory or Saved Places.' }}</p>
         <AppButton v-if="role === 'client'" to="/explore">Explore places</AppButton>
       </div>
     </section>

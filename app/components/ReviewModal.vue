@@ -1,125 +1,271 @@
 <script setup lang="ts">
-import { establishments, findEstablishment } from "~/data/establishments";
+const props = withDefaults(
+  defineProps<{
+    initialDestinationId?: string;
+  }>(),
+  {
+    initialDestinationId: "",
+  },
+);
 
-// "Write a Review" dialog with validation. Reviews are kept in this browser.
-const props = withDefaults(defineProps<{ initialEstablishment?: string }>(), {
-  initialEstablishment: "",
-});
-const emit = defineEmits<{ close: [] }>();
+const emit = defineEmits<{
+  close: [];
+}>();
 
-const { addReview } = useReviews();
-const { user, profile, profileImage } = useSession();
+const {
+  destinations,
+  loading,
+  error: feedError,
+  reviewLoading,
+  reviewError,
+  refreshReviews,
+  addReview,
+} = useReviews();
 
-const establishmentNames = establishments.map((place) => place.name);
+const { user, isClient } = useSession();
 
-const submitted = ref(false);
-const error = ref("");
-const establishment = ref(props.initialEstablishment);
+const destinationId = ref(props.initialDestinationId);
 const stars = ref(0);
-const title = ref("");
 const text = ref("");
-const photoInput = ref<HTMLInputElement | null>(null);
+const error = ref("");
+const submitted = ref(false);
+const submitting = ref(false);
+
+const busy = computed(
+  () =>
+    loading.value ||
+    reviewLoading.value ||
+    submitting.value,
+);
+
+const characterCount = computed(
+  () => Array.from(text.value.trim()).length,
+);
+
+const selectedDestination = computed(() =>
+  destinations.value.find(
+    (place) => place.id === destinationId.value,
+  ),
+);
+
+const destinationOptions = computed(() =>
+  destinations.value.map((place) => ({
+    value: place.id,
+    label: place.name,
+  })),
+);
+
+onMounted(refreshReviews);
+
+watch([user, isClient], () => {
+  emit("close");
+});
 
 function validate() {
-  if (!establishment.value) return "Choose an establishment.";
-  if (!stars.value) return "Choose a star rating from 1 to 5.";
-  if (!title.value.trim()) return "Add a short review title.";
-  if (text.value.trim().length < 10) return "Write at least 10 characters about your visit.";
+  if (!isClient.value) {
+    return "Only client accounts can submit reviews.";
+  }
+
+  if (!selectedDestination.value) {
+    return "Choose a valid destination.";
+  }
+
+  if (
+    !Number.isInteger(stars.value) ||
+    stars.value < 1 ||
+    stars.value > 5
+  ) {
+    return "Choose a star rating from 1 to 5.";
+  }
+
+  if (characterCount.value < 10) {
+    return "Review comment must be at least 10 characters.";
+  }
+
+  if (characterCount.value > 1000) {
+    return "Review comment must be 1000 characters or fewer.";
+  }
+
   return "";
 }
 
-function submit() {
+async function submit() {
+  if (busy.value) return;
+
   error.value = validate();
+
   if (error.value) return;
 
-  const place = findEstablishment(establishment.value);
-  const photoUrls = Array.from(photoInput.value?.files ?? [])
-    .filter((file) => file.size > 0)
-    .map((file) => URL.createObjectURL(file));
-  const name = profile.value.name || "Prototype Guest";
+  submitting.value = true;
 
-  addReview({
-    initials: initialsOf(name),
-    name,
-    authorId: user.value ?? undefined,
-    establishment: establishment.value,
-    category: place?.category ?? "Tourist Spots",
-    rating: stars.value,
-    title: title.value.trim(),
-    text: text.value.trim(),
-    photo: photoUrls.length ? "Prototype uploaded photo" : "",
-    photoUrls,
-    avatarUrl: profileImage.value,
-    prototype: true,
-  });
-  submitted.value = true;
+  try {
+    const review = await addReview({
+      destinationId: destinationId.value,
+      rating: stars.value,
+      comment: text.value.trim(),
+    });
+
+    if (!review) {
+      error.value =
+        reviewError.value ?? "Unable to submit review.";
+
+      return;
+    }
+
+    submitted.value = true;
+  } catch {
+    error.value = "Failed to submit review.";
+  } finally {
+    submitting.value = false;
+  }
+}
+
+function closeModal() {
+  if (!submitting.value) {
+    emit("close");
+  }
 }
 </script>
 
 <template>
-  <AppDialog
-    dialog-class="review-modal"
-    :labelledby="submitted ? 'review-confirmation-title' : 'review-modal-title'"
-    @close="emit('close')"
-  >
-    <div v-if="submitted" class="confirmation-state">
-      <span class="confirmation-icon">✓</span>
-      <p class="eyebrow">REVIEW RECEIVED</p>
-      <h2 id="review-confirmation-title">Thank you for sharing.</h2>
-      <p>
-        Your review was added to this active prototype session. It is not uploaded or stored in a
-        real database.
-      </p>
-      <AppButton @click="emit('close')">Return to Community</AppButton>
-    </div>
-    <template v-else>
-      <p class="eyebrow">SHARE YOUR EXPERIENCE</p>
-      <h2 id="review-modal-title">Write a Review</h2>
-      <p class="modal-intro">Help others discover a place you enjoyed in Butuan.</p>
-      <form class="review-form" novalidate @submit.prevent="submit">
-        <SelectField
-          v-model="establishment"
-          label="Establishment"
-          name="establishment"
-          :options="establishmentNames"
-          placeholder="Select an establishment"
-        />
-        <fieldset>
-          <legend>Your rating</legend>
-          <div class="star-picker">
-            <button
-              v-for="star in 5"
-              :key="star"
-              :aria-label="`${star} star${star > 1 ? 's' : ''}`"
-              :aria-pressed="star === stars"
-              :class="{ 'is-selected': star <= stars }"
-              type="button"
-              @click="stars = star"
-            >
-              <AppIcon name="star" :size="24" />
-            </button>
-          </div>
-        </fieldset>
-        <FormField label="Review title">
-          <input v-model="title" name="title" placeholder="Summarize your experience" type="text" />
-        </FormField>
-        <FormField label="Your review">
-          <textarea v-model="text" name="review" rows="5" placeholder="What should other visitors know?" />
-        </FormField>
-        <label class="upload-area">
-          <AppIcon name="camera" :size="23" />
-          <span>
-            <strong>Add an optional photo</strong>
-            <small>Choose an image from your device</small>
-          </span>
-          <input ref="photoInput" accept="image/*" multiple name="photo" type="file" />
-        </label>
-        <p v-if="error" class="form-error" role="alert">{{ error }}</p>
-        <div class="form-actions">
-          <AppButton type="submit">Submit Review</AppButton>
-          <AppButton variant="secondary" @click="emit('close')">Cancel</AppButton>
+  <AppDialog dialog-class="review-modal" labelledby="review-modal-title" :close-disabled="submitting" @close="closeModal">
+      <div v-if="submitted" class="confirmation-state">
+        <span class="confirmation-icon">✓</span>
+
+        <p class="eyebrow">REVIEW RECEIVED</p>
+
+        <h2 id="review-modal-title">
+          Thank you for sharing.
+        </h2>
+
+        <p>
+          Your review has been saved successfully
+          to the mock API.
+        </p>
+
+        <AppButton @click="closeModal">
+          Done
+        </AppButton>
+      </div>
+
+      <template v-else>
+        <p class="eyebrow">SHARE YOUR EXPERIENCE</p>
+
+        <h2 id="review-modal-title">
+          Write a Review
+        </h2>
+
+        <p class="modal-intro">
+          Share your honest experience to help
+          others discover Butuan.
+        </p>
+
+        <div v-if="!isClient" role="alert">
+          <p>Only client accounts can submit reviews.</p>
+
+          <AppButton @click="closeModal">
+            Close
+          </AppButton>
         </div>
-      </form>
-    </template>
+
+        <div v-else-if="loading" role="status">
+          <p>Loading destinations...</p>
+        </div>
+
+        <div v-else-if="feedError" role="alert">
+          <p class="form-error">{{ feedError }}</p>
+
+          <AppButton @click="refreshReviews">
+            Try Again
+          </AppButton>
+        </div>
+
+        <form
+          v-else
+          class="review-form"
+          novalidate
+          @submit.prevent="submit"
+        >
+          <SelectField
+            v-model="destinationId"
+            label="Destination"
+            name="destination"
+            :options="destinationOptions"
+            placeholder="Select a destination"
+          />
+
+          <p
+            v-if="selectedDestination?.isBookable"
+            class="prototype-note"
+          >
+            A completed booking is required to
+            review this destination.
+          </p>
+
+          <fieldset :disabled="busy">
+            <legend>Your rating</legend>
+
+            <div class="star-picker">
+              <button
+                v-for="star in 5"
+                :key="star"
+                :aria-label="`${star} star${star > 1 ? 's' : ''}`"
+                :aria-pressed="star === stars"
+                :class="{ 'is-selected': star <= stars }"
+                type="button"
+                @click="stars = star"
+              >
+                <AppIcon name="star" :size="24" />
+              </button>
+            </div>
+          </fieldset>
+
+          <FormField label="Your review">
+            <textarea
+              v-model="text"
+              name="review"
+              rows="5"
+              :disabled="busy"
+              placeholder="What should other visitors know?"
+            />
+          </FormField>
+
+          <small>
+            {{ characterCount }}/1000 characters
+            · Minimum 10 characters
+          </small>
+
+          <p class="prototype-note">
+            Review titles and photo attachments
+            are not supported by the current mock API.
+          </p>
+
+          <p
+            v-if="error"
+            class="form-error"
+            role="alert"
+          >
+            {{ error }}
+          </p>
+
+          <div class="form-actions">
+            <AppButton
+              type="submit"
+              :disabled="busy"
+            >
+              {{ submitting ? "Submitting..." : "Submit Review" }}
+            </AppButton>
+
+            <AppButton
+              type="button"
+              variant="secondary"
+              :disabled="submitting"
+              @click="closeModal"
+            >
+              Cancel
+            </AppButton>
+          </div>
+        </form>
+      </template>
   </AppDialog>
 </template>

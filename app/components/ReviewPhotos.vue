@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { Review } from "~/types";
+import type { ReviewViewModel } from "~/types";
 
 // Photos attached to a review, or a labelled placeholder for sample photos.
-defineProps<{ review: Review }>();
+defineProps<{ review: ReviewViewModel }>();
 </script>
 
 <template>

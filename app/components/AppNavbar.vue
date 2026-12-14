@@ -1,9 +1,39 @@
 <script setup lang="ts">
-const { user, role, profileImage, displayName, logout } = useSession();
-const { pendingCount } = useBookings();
-const { unreadCount } = useConversations();
+const { user, profileImage, displayName, logout, role, isAuthenticated } = useSession();
 const { theme } = useTheme();
 const route = useRoute();
+const { pendingCount, loading, error, refreshBookings } = useBookings();
+const badgeReady = ref(false);
+let badgeVersion = 0;
+let mounted = false;
+let needsRefresh = true;
+
+async function refreshBadge() {
+  if (!mounted || !needsRefresh || !isAuthenticated.value || !user.value || loading.value) return;
+  // The bookings page owns retrieval while it is open.
+  if (route.path === "/bookings") return;
+  needsRefresh = false;
+  const version = ++badgeVersion;
+  await refreshBookings();
+  if (mounted && version === badgeVersion) badgeReady.value = !error.value;
+}
+watch([user, role, isAuthenticated], () => {
+  badgeVersion++;
+  badgeReady.value = false;
+  needsRefresh = true;
+}, { flush: "sync" });
+watch(() => route.path, () => {
+  badgeVersion++;
+  badgeReady.value = false;
+  needsRefresh = true;
+}, { flush: "sync" });
+watch([user, role, isAuthenticated, loading, () => route.path], () => {
+  void refreshBadge();
+}, { flush: "post" });
+onMounted(() => { mounted = true; void refreshBadge(); });
+onBeforeUnmount(() => { mounted = false; badgeVersion++; });
+const showBookingBadge = computed(() => route.path !== "/bookings" && badgeReady.value && isAuthenticated.value && !loading.value && !error.value && pendingCount.value > 0);
+
 
 const accountOpen = ref(false);
 const mobileOpen = ref(false);
@@ -14,12 +44,6 @@ const logoSrc = computed(() =>
     ? "/images/branding/baklay-butuan-logo-dark.webp"
     : "/images/branding/baklay-butuan-logo.webp",
 );
-
-// Establishments see requests waiting for a reply; both roles see unread messages.
-const badges = computed<Record<string, number>>(() => ({
-  "/bookings": role.value === "establishment" ? pendingCount.value : 0,
-  "/messages": unreadCount.value,
-}));
 
 const mobileLinks = [
   { to: "/", label: "Home", icon: "home" },
@@ -87,10 +111,11 @@ onBeforeUnmount(() => {
       <NuxtLink to="/explore" active-class="active">Directory</NuxtLink>
       <NuxtLink to="/community" active-class="active">Community</NuxtLink>
       <NuxtLink to="/bookings" active-class="active">
-        Bookings<span v-if="badges['/bookings']" class="count-badge">{{ badges["/bookings"] }}<span class="sr-only"> pending</span></span>
+        Bookings
+        <span v-if="showBookingBadge" class="count-badge">{{ pendingCount }}<span class="sr-only"> pending bookings</span></span>
       </NuxtLink>
       <NuxtLink to="/messages" active-class="active">
-        Messages<span v-if="badges['/messages']" class="count-badge">{{ badges["/messages"] }}<span class="sr-only"> unread</span></span>
+        Messages
       </NuxtLink>
     </nav>
     <div class="nav-actions">
@@ -140,7 +165,8 @@ onBeforeUnmount(() => {
         @click="closeMenus"
       >
         <AppIcon :name="link.icon" :size="18" />
-        <span>{{ link.label }}<span v-if="badges[link.to]" class="count-badge">{{ badges[link.to] }}<span class="sr-only"> new</span></span></span>
+        <span>{{ link.label }}</span>
+        <span v-if="link.to === '/bookings' && showBookingBadge" class="count-badge">{{ pendingCount }}<span class="sr-only"> pending bookings</span></span>
       </NuxtLink>
       <div class="mobile-nav-divider" role="separator" />
       <NuxtLink

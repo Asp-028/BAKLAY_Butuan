@@ -1,57 +1,38 @@
-import type { Booking, BookingDetails, BookingStatus } from "~/types";
+import { computed } from "vue";
+import { storeToRefs } from "pinia";
+import { useBookingStore } from "~/stores/booking";
+import { useAuthStore } from "~/stores/auth";
+import type { BookingStatus, CreateBookingPayload } from "~/types/booking";
 
-/** Bookings the signed-in account can see: its own, or those for its place. */
+/** API-backed bookings. The store owns authorization and mutation validation. */
 export function useBookings() {
-  const { user, role, managedPlace, displayName } = useSession();
-  const allBookings = useBookingsState();
+  const store = useBookingStore();
+  const auth = useAuthStore();
+  const { loading, error } = storeToRefs(store);
+  const bookings = computed(() => {
+    const user = auth.currentUser;
+    if (!auth.isAuthenticated || !user) return [];
+    return store.bookings.filter(booking => user.role === "client"
+      ? booking.clientId === user.id
+      : user.role === "establishment" && booking.establishmentId === user.id)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  });
+  const pendingCount = computed(() => bookings.value.filter(booking => booking.status === "pending").length);
 
-  const bookings = computed(() =>
-    allBookings.value
-      .filter((booking) =>
-        role.value === "establishment"
-          ? booking.establishment === managedPlace.value
-          : booking.clientId === user.value,
-      )
-      .sort((a, b) => b.createdAt - a.createdAt),
-  );
-
-  const pendingCount = computed(
-    () => bookings.value.filter((booking) => booking.status === "pending").length,
-  );
-
-  // Start from storage so a change made in another tab is not overwritten.
-  function update(change: (current: Booking[]) => Booking[]) {
-    allBookings.value = change(readJson(storageKeys.bookings, allBookings.value));
-    writeJson(storageKeys.bookings, allBookings.value);
+  async function refreshBookings() {
+    if (loading.value || !auth.isAuthenticated) return;
+    if (auth.isClient) await store.fetchMyBookings();
+    else if (auth.isEstablishment) await store.fetchEstablishmentBookings();
   }
 
-  function requestBooking(establishment: string, details: BookingDetails) {
-    const clientId = user.value;
-    if (!clientId || role.value !== "client") return;
-    update((current) => [
-      ...current,
-      {
-        ...details,
-        id: newId(),
-        establishment,
-        clientId,
-        clientName: displayName.value,
-        status: "pending",
-        createdAt: Date.now(),
-      },
-    ]);
+  function requestBooking(payload: CreateBookingPayload) {
+    return store.createBooking(payload);
   }
 
-  function setStatus(id: string, status: BookingStatus) {
-    if (!bookings.value.some((booking) => booking.id === id)) return;
-    update((current) =>
-      current.map((booking) =>
-        booking.id === id && bookingActions(role.value, booking).includes(status)
-          ? { ...booking, status }
-          : booking,
-      ),
-    );
+  async function setStatus(id: string, status: BookingStatus): Promise<boolean> {
+    if (status === "cancelled") return store.cancelBooking(id);
+    return Boolean(await store.updateBookingStatus(id, status));
   }
 
-  return { bookings, pendingCount, requestBooking, setStatus };
+  return { bookings, pendingCount, loading, error, refreshBookings, requestBooking, setStatus };
 }

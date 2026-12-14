@@ -2,11 +2,17 @@
 export default defineNuxtConfig({
   compatibilityDate: "2026-12-01",
 
-  // The prototype keeps accounts, reviews and saved places in the browser
-  // (localStorage), so the app renders on the client.
+  // Client-rendered SPA with mock API integration and browser-local preferences.
   ssr: false,
   spaLoadingTemplate: false,
   devtools: { enabled: false },
+  modules: ["@pinia/nuxt"],
+
+  runtimeConfig: {
+    public: {
+      apiBase: "http://localhost:3001",
+    },
+  },
 
   css: [
     "~/assets/css/reset.css",

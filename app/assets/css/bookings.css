@@ -49,6 +49,13 @@
   justify-content: center;
 }
 
+/* Saved destination card actions */
+.saved-place-actions {
+  margin-top: 0;
+  padding: 1rem;
+  min-width: 0;
+}
+
 /* Number next to a navigation link or thread */
 .count-badge {
   min-width: 18px;
@@ -138,9 +145,14 @@
   background: var(--forest);
 }
 
-.status-badge--declined,
+.status-badge--rejected,
 .status-badge--cancelled {
   color: var(--moss);
+}
+
+.status-badge--completed {
+  color: var(--forest);
+  background: color-mix(in srgb, var(--seafoam) 65%, var(--ivory));
 }
 
 .booking-details {
@@ -311,23 +323,51 @@
   text-align: left;
 }
 
-.thread-form {
-  display: flex;
+.thread-compose {
+  display: grid;
   gap: 10px;
   padding: 15px;
+  flex-shrink: 0;
   border-top: 1px solid color-mix(in srgb, var(--forest) 15%, transparent);
 }
-
-.thread-form input {
-  flex: 1;
+.thread-compose label {
+  display: grid;
+  gap: 6px;
   min-width: 0;
-  min-height: 48px;
-  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.thread-compose textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  max-height: 100px;
+  resize: vertical;
+  padding: 10px 14px;
   color: var(--forest);
   border: 1px solid color-mix(in srgb, var(--forest) 22%, transparent);
   border-radius: 5px;
   background: var(--ivory);
-  font-size: 14px;
+  font: inherit;
+}
+.thread-compose-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.thread-compose-footer small { color: var(--moss); min-width: 0; }
+.thread-compose-footer button { flex-shrink: 0; }
+.messages-layout { min-height: 500px; }
+@media (max-width: 760px) {
+  .activity-page .inquiry-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .activity-page .inquiry-filters label { grid-column: 1 / -1; width: 100%; }
+  .activity-page .inquiry-filters select { width: 100%; }
+  .activity-page .inquiry-filters > :is(a, button) { width: 100%; min-width: 0; padding-inline: 8px; text-align: center; }
 }
 
 @media (max-width: 760px) {
