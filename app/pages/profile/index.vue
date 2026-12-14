@@ -9,6 +9,7 @@ const {
   savedError,
   refreshSavedPlaces,
 } = useMyActivity();
+const { isClient } = useSession();
 </script>
 
 <template>
@@ -62,10 +63,11 @@ const {
       </div>
 
       <div v-else class="profile-empty-inline">
-        <p>You have not reviewed a place yet.</p>
-        <NuxtLink to="/explore">
-          Find a place to review
-        </NuxtLink>
+        <template v-if="isClient">
+          <p>You have not reviewed a place yet.</p>
+          <NuxtLink to="/explore">Find a place to review</NuxtLink>
+        </template>
+        <p v-else>Only client accounts can submit reviews.</p>
       </div>
     </section>
 
@@ -121,11 +123,11 @@ const {
 
       <!-- Empty state -->
       <div v-else class="profile-empty-inline">
-        <p>Your bookmarked places will appear here.</p>
-
-        <NuxtLink to="/explore">
-          Explore Butuan
-        </NuxtLink>
+        <template v-if="isClient">
+          <p>Your bookmarked places will appear here.</p>
+          <NuxtLink to="/explore">Explore Butuan</NuxtLink>
+        </template>
+        <p v-else>Saved Places is available to client accounts only.</p>
       </div>
     </section>
   </div>

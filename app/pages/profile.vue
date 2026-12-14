@@ -2,6 +2,26 @@
 useHead({ title: "My Profile · Baklay Butuan" });
 
 const route = useRoute();
+const authStore = useAuthStore();
+const profileLoading = ref(false);
+const profileError = ref("");
+let profileRequestId = 0;
+
+async function refreshProfile() {
+  if (authStore.loading || !authStore.isAuthenticated) return;
+  const accountId = authStore.currentUser?.id;
+  const requestId = ++profileRequestId;
+  profileLoading.value = true;
+  profileError.value = "";
+  try {
+    const result = await authStore.fetchProfile();
+    if (requestId !== profileRequestId || authStore.currentUser?.id !== accountId) return;
+    if (!result) profileError.value = authStore.error ?? "Failed to refresh profile.";
+  } finally {
+    if (requestId === profileRequestId) profileLoading.value = false;
+  }
+}
+onMounted(refreshProfile);
 const {
   user,
   profile,
@@ -36,11 +56,31 @@ const tabs = [
 ];
 
 const MAX_PHOTO_BYTES = 2_500_000;
-
-function uploadProfilePhoto(event: Event) {
-  const file = (event.target as HTMLInputElement).files?.[0];
+let photoRequestId = 0;
+watch(user, () => {
+  photoRequestId++;
+  profileRequestId++;
+  profileLoading.value = false;
   uploadError.value = "";
+  profileError.value = "";
+  editing.value = false;
+}, { flush: "sync" });
+onBeforeUnmount(() => {
+  photoRequestId++;
+  profileRequestId++;
+});
+function removeProfilePhoto() {
+  photoRequestId++;
+  uploadError.value = "";
+  if (!setProfileImage("")) uploadError.value = "Unable to remove the saved profile photo.";
+}
+function uploadProfilePhoto(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = "";
   if (!file) return;
+  const requestId = ++photoRequestId;
+  uploadError.value = "";
   if (!file.type.startsWith("image/")) {
     uploadError.value = "Choose a valid image file.";
     return;
@@ -51,16 +91,20 @@ function uploadProfilePhoto(event: Event) {
   }
   const accountId = user.value;
   if (!accountId) return;
-
   const reader = new FileReader();
-
+  const isCurrentRequest = () => requestId === photoRequestId && user.value === accountId;
   reader.onload = () => {
-    if (user.value !== accountId) return;
-
-    setProfileImage(String(reader.result));
+    if (!isCurrentRequest()) return;
+    if (typeof reader.result !== "string") {
+      uploadError.value = "Unable to read the selected image.";
+      return;
+    }
+    if (!setProfileImage(reader.result)) {
+      uploadError.value = "Unable to save this photo in browser storage. Try a smaller image.";
+    }
   };
   reader.onerror = () => {
-    uploadError.value = "That image could not be read. Try another file.";
+    if (isCurrentRequest()) uploadError.value = "That image could not be read. Try another file.";
   };
   reader.readAsDataURL(file);
 }
@@ -115,8 +159,13 @@ function uploadProfilePhoto(event: Event) {
               bookmarked
             </span>
           </div>
-          <AppButton variant="secondary" @click="editing = true">Edit Profile</AppButton>
-          <button v-if="profileImage" class="profile-remove" type="button" @click="setProfileImage('')">
+          <p v-if="profileLoading" role="status">Refreshing profile...</p>
+          <div v-else-if="profileError" role="alert">
+            <p class="form-error">{{ profileError }}</p>
+            <AppButton variant="secondary" @click="refreshProfile">Retry Profile</AppButton>
+          </div>
+          <AppButton variant="secondary" :disabled="profileLoading || authStore.loading" @click="editing = true">Edit Profile</AppButton>
+          <button v-if="profileImage" class="profile-remove" type="button" @click="removeProfilePhoto">
             Remove profile photo
           </button>
           <p v-if="uploadError" class="form-error">{{ uploadError }}</p>

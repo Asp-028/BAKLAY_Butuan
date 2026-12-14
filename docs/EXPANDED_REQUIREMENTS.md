@@ -1255,3 +1255,37 @@ The completed booking was inserted directly as a test fixture; the complete book
 ### Integration Status
 
 Changes are maintained locally on the `integration/ui-api-bridge` branch pending team coordination and actual backend integration.
+## Phase 7N.5E - Profile and Activity Integration
+
+**Date:** December 14, 2026
+
+**Status:** Implemented and mock-tested
+
+### Implementation
+
+- Added API-backed profile retrieval on profile page entry.
+- Added profile refresh error handling and retry controls.
+- Improved username and bio validation.
+- Prevented overlapping profile form submissions.
+- Added profile photo request invalidation and storage verification.
+- Preserved account-specific browser-local profile customization.
+- Corrected establishment-specific profile overview messages.
+- Preserved existing review and Saved Places activity integration.
+
+### Verification
+
+- Production build passed in 21.3 seconds.
+- Git diff whitespace check passed.
+- All 10 grouped manual regression tests were reported passed.
+- Profile editing, photo persistence, account isolation,
+  activity counters, role restrictions, and API recovery were tested.
+
+### Limitations
+
+- Username, bio, and profile photos remain browser-local.
+- Username uniqueness is not enforced.
+- Username and bio storage remains best-effort.
+- Controlled concurrent photo uploads and storage quota failures
+  were not independently verified.
+- Mock authentication is not production-grade authorization.
+- Actual backend integration remains subject to team alignment.

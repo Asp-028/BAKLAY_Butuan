@@ -77,24 +77,18 @@ export function useSession() {
 
   function setProfileImage(image: string) {
     const accountId = user.value;
-
-    if (!accountId || !isAuthenticated.value) {
-      return;
+    if (!accountId || !isAuthenticated.value) return false;
+    const key = storageKeys.profileImage(accountId);
+    // Verify storage directly so blocked storage is not mistaken for removal.
+    try {
+      if (image) localStorage.setItem(key, image);
+      else localStorage.removeItem(key);
+      if (localStorage.getItem(key) !== (image || null)) return false;
+    } catch {
+      return false;
     }
-
     profileImage.value = image;
-
-    // Profile images are currently browser-local.
-    if (image) {
-      writeItem(
-        storageKeys.profileImage(accountId),
-        image
-      );
-    } else {
-      removeItem(
-        storageKeys.profileImage(accountId)
-      );
-    }
+    return true;
   }
 
   return {
