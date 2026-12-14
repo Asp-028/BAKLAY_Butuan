@@ -3429,3 +3429,18 @@ body {
   margin: 0 0 12px;
   color: inherit;
 }
+
+
+/* API-backed review verification indicator */
+.review-verification {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px 10px;
+  margin: 8px 0;
+  border: 1px solid currentColor;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}

@@ -4,7 +4,12 @@ import { toDestinationViewModels } from "~/utils/destination-adapter";
 
 export function useMyActivity() {
   const { user } = useSession();
-  const { reviews } = useReviews();
+  const {
+    reviews,
+    loading: reviewsLoading,
+    error: reviewsError,
+    refreshReviews,
+  } = useReviews();
 
   const {
     favorites,
@@ -30,11 +35,15 @@ export function useMyActivity() {
     }
   );
 
-  const myReviews = computed(() =>
-    reviews.value
-      .filter((review) => review.authorId === user.value)
-      .sort((a, b) => b.createdAt - a.createdAt)
-  );
+  const myReviews = computed(() => {
+    if (!user.value) return [];
+
+    return reviews.value
+      .filter(
+        (review) => review.authorId === user.value,
+      )
+      .sort((a, b) => b.createdAt - a.createdAt);
+  });
 
   const savedPlaces = computed(() => {
     const places = toDestinationViewModels(
@@ -81,6 +90,9 @@ export function useMyActivity() {
 
   return {
     myReviews,
+    reviewsLoading,
+    reviewsError,
+    refreshReviews,
     savedPlaces,
     favorites,
     savedRecords,

@@ -1,7 +1,9 @@
-
 <script setup lang="ts">
 const {
   myReviews,
+  reviewsLoading,
+  reviewsError,
+  refreshReviews,
   savedPlaces,
   savedLoading,
   savedError,
@@ -28,9 +30,30 @@ const {
       </div>
 
       <div
-        v-if="myReviews.length"
+        v-if="reviewsLoading"
+        class="profile-empty-inline"
+        role="status"
+      >
+        <p>Loading your recent reviews...</p>
+      </div>
+
+      <div
+        v-else-if="reviewsError"
+        class="profile-empty-inline"
+        role="alert"
+      >
+        <p>{{ reviewsError }}</p>
+
+        <AppButton @click="refreshReviews">
+          Try Again
+        </AppButton>
+      </div>
+
+      <div
+        v-else-if="myReviews.length"
         class="profile-review-list"
       >
+
         <ProfileReviewCard
           v-for="review in myReviews.slice(0, 2)"
           :key="review.id"

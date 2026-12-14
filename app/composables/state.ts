@@ -1,5 +1,4 @@
-import { sampleReviews } from "~/data/reviews";
-import type { Profile, ReviewViewModel, Theme } from "~/types";
+import type { Profile, Theme } from "~/types";
 
 // Shared application state. Each piece is created once with useState and
 // starts from what this browser saved last time.
@@ -56,12 +55,6 @@ export const useProfileImageState = () => {
 /** Place name shown in the "sign in to save" dialog, or null when closed. */
 export const useFavoritePromptState = () =>
   useState<string | null>("favorite-prompt", () => null);
-
-export const useReviewsState = () =>
-  useState<ReviewViewModel[]>("reviews", () => [
-    ...readJson<ReviewViewModel[]>(storageKeys.reviews, []),
-    ...sampleReviews,
-  ]);
 
 export const useThemeState = () =>
   useState<Theme>("theme", () => (readItem(storageKeys.theme) === "dark" ? "dark" : "light"));

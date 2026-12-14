@@ -28,6 +28,10 @@ export interface FeaturedPlace {
 
 export interface ReviewViewModel {
   id: string;
+  destinationId?: string;
+  verifiedBooking?: boolean;
+  bookingId?: string;
+  destinationAvailable?: boolean;
   initials: string;
   name: string;
   date: string;

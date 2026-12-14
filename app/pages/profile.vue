@@ -10,10 +10,21 @@ const {
 } = useSession();
 const {
   myReviews,
+  reviewsLoading,
+  reviewsError,
+  refreshReviews,
   favorites,
   favoritesLoading,
   favoritesError,
 } = useMyActivity();
+
+onMounted(refreshReviews);
+
+watch(user, (accountId) => {
+  if (accountId) {
+    void refreshReviews();
+  }
+});
 
 const editing = ref(false);
 const uploadError = ref("");
@@ -83,7 +94,16 @@ function uploadProfilePhoto(event: Event) {
           <p class="profile-username">{{ profile.username }}</p>
           <p class="profile-bio">{{ profile.bio }}</p>
           <div class="profile-stats">
-            <span><strong>{{ myReviews.length }}</strong> reviews</span>
+            <span>
+                <strong>
+                  {{
+                    reviewsLoading || reviewsError
+                      ? "—"
+                      : myReviews.length
+                  }}
+                </strong>
+                reviews
+              </span>
             <span>
               <strong>
                 {{

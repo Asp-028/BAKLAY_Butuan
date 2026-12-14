@@ -1,46 +1,116 @@
-import type { Establishment, NewReview } from "~/types";
 
-/** Community reviews: the sample feed plus reviews written in this browser. */
+import type {
+  Establishment,
+  DestinationViewModel,
+} from "~/types";
+
+import type { SubmitReviewPayload } from "~/types/review";
+import { storeToRefs } from "pinia";
+import { useReviewStore } from "~/stores/review";
+import { useDestinationService } from "~/services/destination.service";
+import { toDestinationViewModels } from "~/utils/destination-adapter";
+import { toReviewViewModels } from "~/utils/review-adapter";
+
 export function useReviews() {
-  const reviews = useReviewsState();
+  const reviewStore = useReviewStore();
+  const destinationService = useDestinationService();
 
-  function persist() {
-    // Uploaded photos are temporary object URLs, so they are not stored.
-    const written = reviews.value
-      .filter((review) => review.prototype)
-      .map((review) => ({ ...review, photoUrls: [] }));
-    writeJson(storageKeys.reviews, written);
+  const {
+    reviews: reviewRecords,
+    loading: reviewLoading,
+    error: reviewError,
+  } = storeToRefs(reviewStore);
+
+  const destinations = useState<DestinationViewModel[]>(
+    "review-destinations",
+    () => [],
+  );
+
+  const loading = useState(
+    "review-feed-loading",
+    () => false,
+  );
+
+  const error = useState<string | null>(
+    "review-feed-error",
+    () => null,
+  );
+
+  const reviews = computed(() =>
+    toReviewViewModels(
+      reviewRecords.value,
+      destinations.value,
+    ),
+  );
+
+  async function refreshReviews() {
+    if (loading.value || reviewLoading.value) return;
+
+    loading.value = true;
+    error.value = null;
+
+    try {
+      const records =
+        await destinationService.getDestinations();
+
+      destinations.value =
+        toDestinationViewModels(records);
+
+      await reviewStore.fetchReviews();
+
+      if (reviewStore.error) {
+        error.value = reviewStore.error;
+      }
+    } catch {
+      destinations.value = [];
+      reviewStore.reviews = [];
+      error.value = "Failed to load community reviews.";
+    } finally {
+      loading.value = false;
+    }
   }
 
-  function addReview(review: NewReview) {
-    const now = Date.now();
-    reviews.value = [
-      {
-        ...review,
-        id: `prototype-${now}`,
-        createdAt: now,
-        date: "Prototype review · just now",
-        prototype: true,
-      },
-      ...reviews.value,
-    ];
-    persist();
+  async function addReview(payload: SubmitReviewPayload) {
+    if (loading.value || reviewLoading.value) return null;
+
+    return await reviewStore.createReview(payload);
   }
 
-  function deleteReview(reviewId: string) {
-    reviews.value = reviews.value.filter((review) => review.id !== reviewId);
-    persist();
-  }
-
-  /** Listed rating and count, including reviews written in this browser. */
   function ratingFor(place: Establishment) {
-    const added = reviews.value.filter(
-      (review) => review.prototype && review.establishment === place.name,
+    const destinationId =
+      "id" in place ? place.id : undefined;
+
+    const matching = reviews.value.filter(
+      (review) =>
+        Boolean(destinationId) &&
+        review.destinationId === destinationId &&
+        review.rating >= 1 &&
+        review.rating <= 5,
     );
-    const count = place.reviews + added.length;
-    const total = Number(place.rating) * place.reviews + added.reduce((sum, r) => sum + r.rating, 0);
-    return { rating: total / count, count };
+
+    const count = matching.length;
+
+    const total = matching.reduce(
+      (sum, review) => sum + review.rating,
+      0,
+    );
+
+    return {
+      rating: count ? total / count : Number(place.rating),
+      count,
+    };
   }
 
-  return { reviews, addReview, deleteReview, ratingFor };
+  return {
+    reviews,
+    reviewRecords,
+    destinations,
+    loading,
+    error,
+    reviewLoading,
+    reviewError,
+    refreshReviews,
+    addReview,
+    ratingFor,
+  };
 }

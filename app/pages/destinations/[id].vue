@@ -32,8 +32,16 @@ const router = useRouter();
 
 const destinationService = useDestinationService();
 
-const { reviews } = useReviews();
-const { user, profile } = useSession();
+const {
+  reviews,
+  loading: reviewsLoading,
+  error: reviewsError,
+  refreshReviews,
+} = useReviews();
+
+const { user, profile, isClient } = useSession();
+
+onMounted(refreshReviews);
 
 const place = ref<DestinationViewModel | null>(null);
 const allPlaces = ref<DestinationViewModel[]>([]);
@@ -146,12 +154,13 @@ const score = computed(() => ({
   rating: Number(place.value?.rating ?? 0),
 }));
 
-// Prototype reviews remain separate until Phase 7N.5D.
 const placeReviews = computed(() =>
-  reviews.value.filter(
-    (review) =>
-      review.establishment === place.value?.name,
-  ),
+  place.value
+    ? reviews.value.filter(
+        (review) =>
+          review.destinationId === place.value?.id,
+      )
+    : [],
 );
 
 const galleryLabels = computed(() => {
@@ -339,7 +348,7 @@ const authorName = (review: ReviewViewModel) =>
           </div>
           <div>
             <dt>Sample hours</dt>
-            <dd>Daily · 8:00 AM–7:00 PM</dd>
+            <dd>Daily ┬╖ 8:00 AMΓÇô7:00 PM</dd>
           </div>
           <div>
             <dt>Sample contact</dt>
@@ -358,31 +367,100 @@ const authorName = (review: ReviewViewModel) =>
       <div class="detail-section-heading">
         <div>
           <p class="eyebrow">COMMUNITY FEEDBACK</p>
+
           <h2>Reviews of {{ place.name }}</h2>
-          <small>Prototype reviews — API integration pending.</small>
+
+          <small v-if="!reviewsLoading && !reviewsError">
+            {{ placeReviews.length }}
+            {{ placeReviews.length === 1 ? "review" : "reviews" }}
+            · Mock API
+          </small>
         </div>
-        <AppButton @click="reviewOpen = true">Write a Review</AppButton>
+
+        <AppButton
+          v-if="isClient"
+          @click="reviewOpen = true"
+        >
+          Write a Review
+        </AppButton>
+
+        <small v-else>
+          Only clients can submit reviews.
+        </small>
       </div>
-      <div v-if="placeReviews.length" class="place-review-grid">
-        <article v-for="review in placeReviews" :key="review.id" class="place-review">
+
+      <div
+        v-if="reviewsLoading"
+        class="no-results compact-empty"
+        role="status"
+      >
+        <h3>Loading reviews...</h3>
+      </div>
+
+      <div
+        v-else-if="reviewsError"
+        class="no-results compact-empty"
+        role="alert"
+      >
+        <h3>Unable to load reviews</h3>
+
+        <p>{{ reviewsError }}</p>
+
+        <AppButton @click="refreshReviews">
+          Try Again
+        </AppButton>
+      </div>
+
+      <div
+        v-else-if="placeReviews.length"
+        class="place-review-grid"
+      >
+        <article
+          v-for="review in placeReviews"
+          :key="review.id"
+          class="place-review"
+        >
           <div class="feed-user">
             <ReviewAvatar :review="review" />
+
             <span>
               <strong>{{ authorName(review) }}</strong>
               <small>{{ review.date }}</small>
             </span>
+
             <span class="feed-stars">
-              <AppIcon v-for="index in review.rating" :key="index" name="star" :size="14" />
+              <AppIcon
+                v-for="index in review.rating"
+                :key="index"
+                name="star"
+                :size="14"
+              />
             </span>
           </div>
-          <h3 v-if="review.title">{{ review.title }}</h3>
+
+          <p
+            v-if="review.verifiedBooking === true"
+            class="review-verification"
+          >
+            ✓ Verified booking
+          </p>
+
           <p>{{ review.text }}</p>
-          <ReviewPhotos v-if="review.photo || review.photoUrls?.length" :review="review" />
+
+          <ReviewPhotos
+            v-if="review.photo || review.photoUrls?.length"
+            :review="review"
+          />
         </article>
       </div>
+
       <div v-else class="no-results compact-empty">
-        <h3>Be the first sample reviewer</h3>
-        <p>No prototype reviews have been added for this place yet.</p>
+        <h3>No reviews yet</h3>
+
+        <p>
+          No reviews have been submitted for this
+          destination.
+        </p>
       </div>
     </section>
 
@@ -402,6 +480,10 @@ const authorName = (review: ReviewViewModel) =>
       </div>
     </section>
 
-    <ReviewModal v-if="reviewOpen" :initial-establishment="place.name" @close="reviewOpen = false" />
+    <ReviewModal
+      v-if="reviewOpen"
+      :initial-destination-id="place.id"
+      @close="reviewOpen = false"
+    />
   </main>
 </template>

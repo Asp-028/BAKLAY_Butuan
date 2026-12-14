@@ -41,7 +41,6 @@ export function removeItem(key: string) {
 export const storageKeys = {
   user: "baklay-user",
   theme: "baklay-theme",
-  reviews: "baklay-reviews",
   profile: (account: string) => `baklay-profile:${account}`,
   profileImage: (account: string) => `baklay-profile-image:${account}`,
 };

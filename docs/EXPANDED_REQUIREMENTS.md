@@ -1215,3 +1215,43 @@ Evidence limitations:
 - Actual backend authorization remains unverified.
 - Frontend availability cannot replace server-side ownership or mutation
   authorization.
+
+## Phase 7N.5D — Reviews and Community UI Integration
+
+**Status:** Implemented and mock-tested
+**Date:** December 14, 2026
+
+### Completed Implementation
+
+- Connected Community, destination detail pages, and profile review displays to the existing Pinia review store and mock API.
+- Added a review adapter for API-to-UI data transformation.
+- Replaced browser-only review storage with API-backed persistence.
+- Implemented stable destination ID and authenticated account filtering.
+- Integrated client-only review submission, rating validation, comment length validation, spam detection, duplicate prevention, and booking eligibility checks.
+- Added verified booking indicators for qualifying reviews.
+- Added loading, error, retry, and empty states.
+- Preserved destination gallery, visitor information, and Saved Places functionality.
+- Removed unsupported prototype review deletion and unused static review data.
+
+### Testing Results
+
+All 25 grouped mock testing checkpoints were reported as passed, with four additional corrective regression checks reported as passed.
+
+A successful non-bookable destination review was confirmed through the mock API with `verifiedBooking: false`.
+
+A temporary client with a completed booking successfully submitted a review containing `verifiedBooking: true` and a corresponding booking ID. Persistence was confirmed through the mock API.
+
+The completed booking was inserted directly as a test fixture; the complete booking lifecycle was not exercised during this integration phase.
+
+### Known Limitations
+
+- Review titles, photo attachments, editing, and deletion are not supported by the current API contract.
+- Legacy browser-only reviews are not migrated.
+- Existing destination ratings remain separate from calculated review averages.
+- Booking eligibility and credibility validation remain provisional frontend implementations.
+- Production authorization, booking verification, duplicate prevention, moderation, and database integrity must be enforced by the actual backend.
+- Controlled concurrent submissions and stale-session scenarios require further backend integration testing.
+
+### Integration Status
+
+Changes are maintained locally on the `integration/ui-api-bridge` branch pending team coordination and actual backend integration.
