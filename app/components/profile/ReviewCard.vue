@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { findEstablishment } from "~/data/establishments";
-import type { Review } from "~/types";
+import type { ReviewViewModel } from "~/types";
 
 // One of the signed-in user's reviews, with the place it is about.
-const props = defineProps<{ review: Review }>();
+const props = defineProps<{ review: ReviewViewModel }>();
 const { deleteReview } = useReviews();
 const place = computed(() => findEstablishment(props.review.establishment));
 

@@ -19,7 +19,7 @@ export interface FeaturedPlace {
   rating: string;
 }
 
-export interface Review {
+export interface ReviewViewModel {
   id: string;
   initials: string;
   name: string;
@@ -39,7 +39,7 @@ export interface Review {
   prototype?: boolean;
 }
 
-export type NewReview = Omit<Review, "id" | "createdAt" | "date">;
+export type NewReview = Omit<ReviewViewModel, "id" | "createdAt" | "date">;
 
 export interface Profile {
   name: string;

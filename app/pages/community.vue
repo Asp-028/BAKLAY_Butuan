@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { categoryNames } from "~/data/establishments";
-import type { Review } from "~/types";
+import type { ReviewViewModel } from "~/types";
 
 useHead({ title: "Community · Baklay Butuan" });
 
@@ -35,8 +35,8 @@ const reviews = computed(() =>
     ),
 );
 
-const hasPhoto = (review: Review) => Boolean(review.photo || review.photoUrls?.length);
-const authorName = (review: Review) => (review.authorId === user.value ? profile.value.name : review.name);
+const hasPhoto = (review: ReviewViewModel) => Boolean(review.photo || review.photoUrls?.length);
+const authorName = (review: ReviewViewModel) => (review.authorId === user.value ? profile.value.name : review.name);
 </script>
 
 <template>

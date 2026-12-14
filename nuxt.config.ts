@@ -7,6 +7,13 @@ export default defineNuxtConfig({
   ssr: false,
   spaLoadingTemplate: false,
   devtools: { enabled: false },
+  modules: ["@pinia/nuxt"],
+
+  runtimeConfig: {
+    public: {
+      apiBase: "http://localhost:3001",
+    },
+  },
 
   css: [
     "~/assets/css/reset.css",

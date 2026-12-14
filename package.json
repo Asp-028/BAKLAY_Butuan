@@ -9,14 +9,21 @@
     "build": "nuxt build",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare",
+    "mock": "json-server mock/db.json --port 3001"
   },
   "dependencies": {
+    "@pinia/nuxt": "^1.0.3",
     "nuxt": "^4.7.1",
+    "pinia": "^4.1.0",
     "vue": "^3.5.47",
     "vue-router": "^5.7.1"
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "json-server": "^1.0.0-beta.15",
+    "typescript": "^5.9.3"
   }
 }

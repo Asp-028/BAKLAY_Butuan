@@ -1,7 +1,7 @@
-import type { Review } from "~/types";
+import type { ReviewViewModel } from "~/types";
 
 /** Demonstration reviews shown in the community feed. */
-export const sampleReviews: Review[] = [
+export const sampleReviews: ReviewViewModel[] = [
   {
     id: "sample-1",
     initials: "AM",

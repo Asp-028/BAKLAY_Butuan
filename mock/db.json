@@ -1,0 +1,114 @@
+{
+  "destinations": [
+    {
+      "id": "1",
+      "name": "Balangay Shrine Museum",
+      "location": "Butuan City",
+      "category": "Heritage",
+      "description": "A museum showcasing Butuan's ancient Balangay boats and maritime heritage.",
+      "image": "",
+      "rating": 4.8,
+      "featured": true,
+      "establishmentId": "3",
+      "isBookable": true
+    },
+    {
+      "id": "2",
+      "name": "Bood Promontory Eco Park",
+      "location": "Butuan City",
+      "category": "Nature",
+      "description": "A historical and ecological park in Butuan City.",
+      "image": "",
+      "rating": 4.5,
+      "featured": true,
+      "establishmentId": "3",
+      "isBookable": false
+    },
+    {
+      "id": "3",
+      "name": "Butuan National Museum",
+      "location": "Butuan City",
+      "category": "Museum",
+      "description": "A museum featuring archaeological and cultural artifacts.",
+      "image": "",
+      "rating": 4.7,
+      "featured": false,
+      "establishmentId": null,
+      "isBookable": false
+    }
+  ],
+  "users": [
+    {
+      "id": "1",
+      "name": "Sample User",
+      "email": "sample@example.com",
+      "password": "password123",
+      "createdAt": "2026-12-12T08:00:00Z",
+      "role": "client"
+    },
+    {
+      "id": "2",
+      "name": "Sample Traveler",
+      "email": "traveler@example.com",
+      "password": "traveler123",
+      "createdAt": "2026-12-12T08:00:00Z",
+      "role": "client"
+    },
+    {
+      "id": "3",
+      "name": "Sample Establishment",
+      "email": "establishment@example.com",
+      "password": "establishment123",
+      "createdAt": "2026-12-12T08:00:00Z",
+      "role": "establishment"
+    }
+  ],
+  "reviews": [
+    {
+      "id": "1",
+      "destinationId": "1",
+      "userId": "1",
+      "userName": "Sample User",
+      "rating": 5,
+      "comment": "A great place to learn about Butuan's history.",
+      "createdAt": "2026-12-12T08:00:00Z"
+    },
+    {
+      "id": "2",
+      "destinationId": "1",
+      "userId": "2",
+      "userName": "Sample Traveler",
+      "rating": 4,
+      "comment": "Very informative and worth visiting.",
+      "createdAt": "2026-12-12T09:00:00Z"
+    },
+    {
+      "id": "3",
+      "destinationId": "2",
+      "userId": "1",
+      "userName": "Sample User",
+      "rating": 5,
+      "comment": "Peaceful place with beautiful scenery.",
+      "createdAt": "2026-12-12T10:00:00Z"
+    }
+  ],
+  "savedPlaces": [
+    {
+      "id": "1",
+      "userId": "1",
+      "destinationId": "1",
+      "createdAt": "2026-12-12T08:00:00Z"
+    },
+    {
+      "id": "2",
+      "userId": "1",
+      "destinationId": "2",
+      "createdAt": "2026-12-12T09:00:00Z"
+    }
+  ],
+  "bookings": [],
+  "inquiries": [],
+  "conversations": [],
+  "messages": [],
+  "$schema": "./node_modules/json-server/schema.json"
+}

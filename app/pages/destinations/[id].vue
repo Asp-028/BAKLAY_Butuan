@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { establishments } from "~/data/establishments";
-import type { Review } from "~/types";
+import type { ReviewViewModel } from "~/types";
 
 type GalleryVariant = "bood" | "balangay" | "almont" | "margies";
 
@@ -63,7 +63,7 @@ const related = computed(() =>
     : [],
 );
 
-const authorName = (review: Review) => (review.authorId === user.value ? profile.value.name : review.name);
+const authorName = (review: ReviewViewModel) => (review.authorId === user.value ? profile.value.name : review.name);
 </script>
 
 <template>
