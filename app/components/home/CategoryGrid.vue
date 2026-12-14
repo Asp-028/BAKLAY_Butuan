@@ -11,7 +11,7 @@ const categories: { label: string; category: CategoryName; icon: IconName }[] = 
 </script>
 
 <template>
-  <div class="category-grid" aria-label="Browse by category">
+  <div class="category-grid" role="group" aria-label="Browse by category">
     <NuxtLink
       v-for="{ label, category, icon } in categories"
       :key="label"

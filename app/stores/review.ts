@@ -36,9 +36,9 @@ const commonReviewWords = new Set([
 function validateReviewComment(comment: string) {
   const characterCount = Array.from(comment).length
 
-  if (characterCount < 20) {
+  if (characterCount < 10) {
     throw new Error(
-      'Review comment must be at least 20 characters.'
+      'Review comment must be at least 10 characters.'
     )
   }
 

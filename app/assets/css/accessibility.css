@@ -1,0 +1,100 @@
+/*
+ * Accessibility refinements (WCAG 2.1 AA). Loaded last so it can adjust the
+ * design tokens and fill in focus styles without touching the page styles.
+ */
+
+/* Text contrast: moss green and travel blue are nudged so small text reaches
+   at least 4.5:1 on ivory, seafoam and heritage blue. The dark theme already
+   passes and keeps its values. */
+:root {
+  --theme-moss: #586236;
+  --theme-travel-blue: #88aacc;
+}
+
+/* Avatars outside themed sections used fixed fallback colors. */
+.user-avatar {
+  color: var(--ivory, var(--theme-ivory));
+  background: var(--moss, var(--theme-moss));
+}
+
+/* Darker label on the terracotta heritage button (4.5:1 or better). */
+.heritage-button {
+  color: color-mix(in srgb, var(--deep-blue) 60%, black);
+}
+
+/* Visible keyboard focus everywhere. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--theme-forest);
+  outline-offset: 3px;
+}
+
+/* Form controls that drew no focus outline of their own. */
+.search-bar:has(input:focus-visible),
+.feed-filters :is(input, select):focus-visible,
+.review-form :is(input, select, textarea):focus-visible,
+.rating-filter select:focus-visible,
+.upload-area:has(input:focus-visible) {
+  outline: 2px solid var(--theme-forest);
+  outline-offset: 2px;
+}
+
+/* Lighter focus color on the deep blue sections. */
+.heritage-section :focus-visible,
+.site-footer :focus-visible {
+  outline-color: var(--theme-coral);
+}
+
+/* Focus moves here from the skip link and into dialogs; no ring needed. */
+#main-content:focus,
+[role="dialog"]:focus {
+  outline: none;
+}
+
+/* Text for screen readers only. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Skip link: hidden until it receives keyboard focus. */
+.skip-link {
+  position: fixed;
+  z-index: 1000;
+  top: 12px;
+  left: 12px;
+  padding: 10px 16px;
+  border-radius: 6px;
+  color: var(--theme-ivory);
+  background: var(--theme-forest);
+  font-size: 13px;
+  font-weight: 700;
+  transform: translateY(-160%);
+  transition: transform var(--duration-base, 200ms) var(--ease-out, ease);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* Respect the reduced motion setting. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

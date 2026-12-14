@@ -58,11 +58,20 @@ export interface Profile {
   bio: string;
 }
 
+export type Role = "client" | "establishment";
+
+export interface Account {
+  role: Role;
+  /** Name of the place an establishment account manages. */
+  establishment?: string;
+}
+
 export type Theme = "light" | "dark";
 
 export type IconName =
   | "arrow"
   | "bed"
+  | "calendar"
   | "camera"
   | "coffee"
   | "compass"

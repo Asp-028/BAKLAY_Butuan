@@ -1,5 +1,30 @@
 <script setup lang="ts">
-import { establishments } from "~/data/establishments";
+import { useDestinationService } from "~/services/destination.service";
+import { toDestinationViewModels } from "~/utils/destination-adapter";
+import type { DestinationViewModel } from "~/types";
+
+const service = useDestinationService();
+const establishments = ref<DestinationViewModel[]>([]);
+const loading = ref(false);
+const error = ref(false);
+let loaded = false;
+let disposed = false;
+async function loadSuggestions() {
+  if (loaded || loading.value) return;
+  loading.value = true;
+  error.value = false;
+  try {
+    const records = await service.getDestinations();
+    if (disposed) return;
+    establishments.value = toDestinationViewModels(records);
+    loaded = true;
+  } catch {
+    if (!disposed) error.value = true;
+  } finally {
+    if (!disposed) loading.value = false;
+  }
+}
+onBeforeUnmount(() => { disposed = true; });
 
 // Destination search with live suggestions. Submitting opens the Explore page.
 const props = withDefaults(defineProps<{ initialValue?: string; compact?: boolean }>(), {
@@ -19,8 +44,8 @@ watch(
 
 const matches = computed(() => {
   const normalized = query.value.trim().toLowerCase();
-  if (!normalized) return establishments.slice(0, 4);
-  return establishments
+  if (!normalized) return establishments.value.slice(0, 4);
+  return establishments.value
     .filter(
       (place) =>
         place.name.toLowerCase().includes(normalized) ||
@@ -41,11 +66,22 @@ function choose(name: string) {
 
 function onInput() {
   open.value = true;
+  void loadSuggestions();
+}
+
+// Hide the suggestions when focus leaves the search box.
+function onFocusOut(event: FocusEvent) {
+  const next = event.relatedTarget as Node | null;
+  if (!next || !(event.currentTarget as HTMLElement).contains(next)) open.value = false;
 }
 </script>
 
 <template>
-  <div :class="['search-combobox', { 'search-combobox--compact': compact }]">
+  <div
+    :class="['search-combobox', { 'search-combobox--compact': compact }]"
+    @focusout="onFocusOut"
+    @keydown.esc="open = false"
+  >
     <form class="search-bar" @submit.prevent="submit">
       <AppIcon name="search" :size="22" />
       <input
@@ -57,16 +93,18 @@ function onInput() {
         placeholder="Search tourist spots, hotels, cafés, restaurants..."
         role="combobox"
         type="search"
-        @focus="open = true"
+        @focus="onInput"
         @input="onInput"
       />
       <button type="submit" aria-label="Submit search">Search</button>
     </form>
     <div v-if="open" id="establishment-suggestions" class="suggestions" role="listbox">
-      <template v-if="matches.length">
+      <div v-if="loading" class="suggestion-empty" role="status">Loading suggestions...</div>
+      <div v-else-if="error" class="suggestion-empty" role="alert">Suggestions unavailable. Search can still be submitted.</div>
+      <template v-else-if="matches.length">
         <button
           v-for="place in matches"
-          :key="place.name"
+          :key="place.id"
           class="suggestion"
           role="option"
           type="button"

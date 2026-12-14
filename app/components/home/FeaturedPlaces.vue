@@ -1,4 +1,3 @@
-
 <script setup lang="ts">
 import { storeToRefs } from "pinia";
 import { useDestinationStore } from "~/stores/destination";
@@ -48,6 +47,7 @@ function scrollFeatured(direction: -1 | 1) {
       <div class="featured-heading-actions">
         <div
           class="featured-carousel-controls"
+          role="group"
           aria-label="Featured places controls"
         >
           <button

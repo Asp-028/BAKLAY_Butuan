@@ -1,4 +1,3 @@
-
 <script setup lang="ts">
 import type {
   Establishment,
@@ -10,6 +9,7 @@ import { placePath } from "~/utils/places";
 
 const props = defineProps<{
   place: Establishment | DestinationViewModel;
+  hideFavorite?: boolean;
 }>();
 
 const { ratingFor } = useReviews();
@@ -43,7 +43,7 @@ const photo = computed(() => props.place.photos[0]);
 <template>
   <article class="result-card">
     <FavoriteButton
-      v-if="'id' in place"
+      v-if="!hideFavorite && 'id' in place"
       :destination-id="place.id"
       :place-name="place.name"
     />
@@ -67,7 +67,7 @@ const photo = computed(() => props.place.photos[0]);
         <div class="result-card-topline">
           <span>{{ place.category }}</span>
 
-          <span class="rating">
+          <span class="rating" role="img" :aria-label="`${score.rating.toFixed(1)} out of 5 stars`">
             <AppIcon name="star" :size="14" />
             {{ score.rating.toFixed(1) }}
             <template v-if="score.count !== null">
@@ -90,5 +90,6 @@ const photo = computed(() => props.place.photos[0]);
         </span>
       </div>
     </NuxtLink>
+    <slot />
   </article>
 </template>

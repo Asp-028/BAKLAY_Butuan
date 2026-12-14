@@ -1,4 +1,3 @@
-
 <script setup lang="ts">
 import { storeToRefs } from "pinia";
 import { categoryNames } from "~/data/establishments";
@@ -119,7 +118,7 @@ onMounted(loadDestinations);
           </h2>
         </div>
 
-        <span v-if="!loading && !error">
+        <span v-if="!loading && !error" aria-live="polite">
           {{ results.length }} places
         </span>
       </div>
@@ -127,11 +126,13 @@ onMounted(loadDestinations);
       <div class="results-controls">
         <div
           class="filter-row"
+          role="group"
           aria-label="Filter by category"
         >
           <button
             v-for="filter in filters"
             :key="filter"
+            :aria-pressed="category === filter"
             :class="
               category === filter
                 ? 'filter-button is-active'

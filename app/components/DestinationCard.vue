@@ -1,4 +1,3 @@
-
 <script setup lang="ts">
 import type { DestinationViewModel } from "~/types";
 import { destinationPath } from "~/utils/destination-adapter";
@@ -46,6 +45,7 @@ const photo = computed(() => props.place.photos[0]);
 
         <span
           class="rating"
+          role="img"
           :aria-label="`${place.rating} out of 5 stars`"
         >
           <AppIcon name="star" :size="15" />

@@ -1,5 +1,140 @@
 # Frontend Integration Guide
 
+Current integrated branch: `integration/ui-api-bridge` (December 15, 2026). This guide describes the mock-first frontend, not a finalized production API contract.
+
+## Local development
+
+Use Node.js 24.24.0 and npm 11.21.3 (verified environment). The package declares Node >=20, but native TypeScript utility tests require a newer Node runtime; use the verified version for the complete workflow.
+
+```powershell
+npm.cmd ci
+# Optional: copy the example only if .env does not already exist
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+npm.cmd run mock
+```
+
+In a second terminal at the repository root:
+
+```powershell
+npm.cmd run dev
+```
+
+Frontend: http://localhost:3000; mock API: http://localhost:3001. On shells without the Windows PowerShell execution-policy issue, use `npm` instead of `npm.cmd`.
+
+`NUXT_PUBLIC_API_BASE=http://localhost:3001` overrides the public runtime API base; the same local URL is the fallback. Do not put secrets in public runtime config. Restart JSON Server after intentional seed-file edits. Use only synthetic accounts from the local seed; never use real passwords.
+
+```powershell
+npm.cmd test
+npm.cmd run build
+npm.cmd run preview
+```
+
+The tests cover booking, inquiry and messaging utilities. Keep the mock API running for browser/preview workflows. Build success does not establish full TypeScript correctness or production readiness.
+
+## Architecture and routes
+
+Components/pages use composables and Pinia stores, which call services using `useRuntimeConfig().public.apiBase`. Use stable string IDs and encode detail paths. Adapt API destination/review records through the existing adapters before rendering UI cards. Search/category filtering is client-side.
+
+| Route | Purpose |
+|---|---|
+| `/login`, `/register` | Guest forms |
+| `/`, `/explore`, `/destinations/:id` | Discovery and detail |
+| `/community` | Review feed |
+| `/profile`, `/profile/saved`, `/profile/reviews` | Account and activity |
+| `/bookings` | Client history or establishment inbox |
+| `/inquiries` | Structured inquiry history/inbox |
+| `/messages?c=<id>` | Private conversation selection |
+
+`app/middleware/auth.global.ts` redirects guests to login and authenticated users away from login/register. Role-specific controls and stores enforce provisional frontend restrictions. `session-sync.client.ts` synchronizes account-local profile and Saved Places state; theme and motion plugins remain separate.
+
+## Store and UI integration
+
+| Store file under `app/stores/` | UI entry points / actions |
+|---|---|
+| `auth.ts` | `useSession`, login/register/fetchProfile/updateProfile/logout |
+| `destination.ts` | fetchDestinations/fetchFeaturedDestinations/fetchDestinationById; destination service also used directly by pages |
+| `review.ts` | `useReviews`, fetchReviews/createReview |
+| `saved-place.ts` | `useFavorites`, `useMyActivity`, fetchCurrentUserSavedPlaces/savePlace/unsavePlace/isSaved |
+| `booking.ts` | `useBookings`, fetchMyBookings/fetchEstablishmentBookings/createBooking/cancelBooking/updateBookingStatus |
+| `inquiry.ts` | `useInquiries`, fetchMyInquiries/fetchEstablishmentInquiries/createInquiry/respondToInquiry/cancelInquiry/closeInquiry |
+| `messaging.ts` | `useMessaging`, fetchMyConversations/fetchConversationById/startConversation/fetchMessages/sendMessage |
+
+AuthUser includes id, name, email, createdAt and role (`client` or `establishment`), not password. The seven-day `auth-user` cookie is client-readable and runtime validated. Registration derives client role. Use store state directly or `storeToRefs` when destructuring reactive state. Check loading/error and mutation return values; null/false is not success. Keep account/request version guards, avoid overlapping actions, and render page-level success feedback even when filtering removes a mutated card. Refresh manually for cross-account changes. Do not expose raw transport errors or credentials.
+
+## Mock HTTP resources
+
+Paths are relative to the configured API base. Services are under `app/services/`; exact payload types are under `app/types/`.
+
+| Resource | Used operations |
+|---|---|
+| `/users` | GET collection/detail, POST, PATCH detail |
+| `/destinations` | GET collection/detail; featured retrieval |
+| `/reviews` | GET collection/detail, POST |
+| `/savedPlaces` | GET collection, POST, DELETE detail |
+| `/bookings` | GET collection/detail, POST, PATCH detail |
+| `/inquiries` | GET collection/detail, POST, PATCH detail |
+| `/conversations` | GET collection/detail, POST |
+| `/messages` | GET collection, POST |
+
+JSON Server foreign-ID query filtering has shown mismatches for numeric-looking string IDs. Retrieve collections and filter exact IDs locally where implemented; do not change seed ID types. This is a mock compatibility workaround, not a scalable or private server design.
+
+## Current mock-first business rules
+
+All rules below are implemented frontend contracts, provisional until backend alignment. They are not server authorization.
+
+| Capability | Client | Establishment |
+|---|---|---|
+| Browse destinations and reviews | Yes | Yes |
+| Self-register | Yes | No |
+| Edit own profile | Yes | Yes |
+| Save/remove places | Own records | No |
+| Request/cancel booking | Own pending bookings | No |
+| Manage booking requests | No | Currently owned destinations |
+| Create/cancel/close inquiry | Own records | No |
+| Answer inquiry | No | Currently owned destinations |
+| Start conversation | Yes, valid destination owner | No |
+| Read/send messages | Participant | Participant with current ownership |
+| Submit review | Eligible client | No |
+| Manage destination or other accounts | Not implemented | Not implemented |
+
+### Bookings
+General reservations only: destination ID, date, time, guest count and optional notes. Identity, owner, status and timestamps are derived internally. Destination must exist, be bookable and have a valid establishment owner. Schedule must be strictly future in Philippine local time, with valid calendar date and time; guests must be integers 1–20; trimmed notes maximum 500 UTF-16 code units.
+
+- `pending → cancelled`: owning client.
+- `pending → confirmed` or `rejected`: current establishment owner.
+- `confirmed → completed`: current establishment owner, at or after scheduled time.
+- Terminal statuses cannot be changed. No payment, checkout date, capacity, availability or duplicate-reservation prevention.
+
+### Structured inquiries
+Separate from private messages. Bookable and non-bookable destinations with a valid owner may receive inquiries. Trimmed subject 5–100 Unicode code points; message and response 10–1,000; each must contain a Unicode letter. IDs must be valid (not empty, `.` or `..`).
+
+- `pending → answered`: assigned establishment with current ownership, one response.
+- `pending → cancelled` and `answered → closed`: owning client.
+- No reopening, editing, deletion or multiple replies. Historical client cancellation/closure remains allowed after ownership changes.
+
+### Private messaging
+Client starts or reuses an exact client/destination/establishment tuple. Both participants can read and send subject to ownership checks. Historical client access remains after ownership changes, but sending to the former owner is blocked. Trimmed content 1–1,000 Unicode code points; multilingual text and emoji allowed. History sorted by timestamp then ID. Manual refresh only; conversation `updatedAt` is creation metadata. No real-time transport, read receipts, typing, attachments or notifications.
+
+### Reviews
+Client-only; one review per client/destination. Bookable destinations require a persisted completed booking matching client and destination; non-bookable destinations do not. Missing/invalid eligibility data fails closed. Rating integer 1–5; trimmed comment 10–1,000 Unicode code points, with letter requirement and conservative repetition/spam checks. Qualifying booking produces `verifiedBooking: true` and deterministic booking ID; non-bookable reviews are unverified. Legacy seed reviews are not retroactively verified. No review edit/delete, title or photo attachment. Verification is mock evidence, not proof of truthfulness.
+
+### Saved Places and profile
+Bookmarks are client-account scoped. Details require an existing destination; Book requires valid owner and strict bookability; Inquire/Chat require valid owner regardless of bookability. Actions recheck current account and destination context. Remove remains available for an owned orphan record. Review eligibility is independent of bookmarking; review submission is through destination/community UI. Name/email are API-backed; username, bio and photo remain browser-local per account. Username 1–30 allowed letters/numbers/dot/underscore/hyphen, bio maximum 160, photo image type up to 2.5 MB. No username uniqueness guarantee.
+
+## Seed and testing
+
+Original intended seed: 3 users, 9 destinations, 2 Saved Places, 3 reviews, and zero bookings, inquiries, conversations and messages. The final regression working database has 49 application records; restoration is a separate approved cleanup task. Destination 1 is bookable and owned by establishment 3; destination 2 has the same owner but is non-bookable; destination 3 is unowned. Use synthetic seed accounts only.
+
+See [requirements](EXPANDED_REQUIREMENTS.md) for backend alignment and [verification](TESTING_AND_VERIFICATION.md) for evidence and limitations. Do not interpret successful mock tests as production authorization or atomic concurrency guarantees.
+
+---
+
+## Historical integration guide archive
+
+Original guide retained below for phase history and evidence. Its older setup, middleware, branch, payload and UI handoff instructions are superseded by the current guide above.
+
+# Frontend Integration Guide
+
 This guide describes the currently implemented frontend integration on
 `feature/frontend-integration` at HEAD `72e684e`. It is the contract for UI
 development; it does not describe a production authentication backend.

@@ -1,5 +1,66 @@
 # Expanded Requirements and Backend Coordination
 
+Current integration snapshot: December 15, 2026. Branch `integration/ui-api-bridge`. The UI/API merge is under final review; no merge commit or production deployment is claimed.
+
+Authentication/profile, destinations, Saved Places, reviews/community, bookings, structured inquiries and private messaging are implemented and mock-tested with limitations. Actual backend integration remains pending. Historical phase records below retain their original context and are not current instructions.
+
+## Current mock-first business rules
+
+All rules below are implemented frontend contracts, provisional until backend alignment. They are not server authorization.
+
+| Capability | Client | Establishment |
+|---|---|---|
+| Browse destinations and reviews | Yes | Yes |
+| Self-register | Yes | No |
+| Edit own profile | Yes | Yes |
+| Save/remove places | Own records | No |
+| Request/cancel booking | Own pending bookings | No |
+| Manage booking requests | No | Currently owned destinations |
+| Create/cancel/close inquiry | Own records | No |
+| Answer inquiry | No | Currently owned destinations |
+| Start conversation | Yes, valid destination owner | No |
+| Read/send messages | Participant | Participant with current ownership |
+| Submit review | Eligible client | No |
+| Manage destination or other accounts | Not implemented | Not implemented |
+
+### Bookings
+General reservations only: destination ID, date, time, guest count and optional notes. Identity, owner, status and timestamps are derived internally. Destination must exist, be bookable and have a valid establishment owner. Schedule must be strictly future in Philippine local time, with valid calendar date and time; guests must be integers 1–20; trimmed notes maximum 500 UTF-16 code units.
+
+- `pending → cancelled`: owning client.
+- `pending → confirmed` or `rejected`: current establishment owner.
+- `confirmed → completed`: current establishment owner, at or after scheduled time.
+- Terminal statuses cannot be changed. No payment, checkout date, capacity, availability or duplicate-reservation prevention.
+
+### Structured inquiries
+Separate from private messages. Bookable and non-bookable destinations with a valid owner may receive inquiries. Trimmed subject 5–100 Unicode code points; message and response 10–1,000; each must contain a Unicode letter. IDs must be valid (not empty, `.` or `..`).
+
+- `pending → answered`: assigned establishment with current ownership, one response.
+- `pending → cancelled` and `answered → closed`: owning client.
+- No reopening, editing, deletion or multiple replies. Historical client cancellation/closure remains allowed after ownership changes.
+
+### Private messaging
+Client starts or reuses an exact client/destination/establishment tuple. Both participants can read and send subject to ownership checks. Historical client access remains after ownership changes, but sending to the former owner is blocked. Trimmed content 1–1,000 Unicode code points; multilingual text and emoji allowed. History sorted by timestamp then ID. Manual refresh only; conversation `updatedAt` is creation metadata. No real-time transport, read receipts, typing, attachments or notifications.
+
+### Reviews
+Client-only; one review per client/destination. Bookable destinations require a persisted completed booking matching client and destination; non-bookable destinations do not. Missing/invalid eligibility data fails closed. Rating integer 1–5; trimmed comment 10–1,000 Unicode code points, with letter requirement and conservative repetition/spam checks. Qualifying booking produces `verifiedBooking: true` and deterministic booking ID; non-bookable reviews are unverified. Legacy seed reviews are not retroactively verified. No review edit/delete, title or photo attachment. Verification is mock evidence, not proof of truthfulness.
+
+### Saved Places and profile
+Bookmarks are client-account scoped. Details require an existing destination; Book requires valid owner and strict bookability; Inquire/Chat require valid owner regardless of bookability. Actions recheck current account and destination context. Remove remains available for an owned orphan record. Review eligibility is independent of bookmarking; review submission is through destination/community UI. Name/email are API-backed; username, bio and photo remain browser-local per account. Username 1–30 allowed letters/numbers/dot/underscore/hyphen, bio maximum 160, photo image type up to 2.5 MB. No username uniqueness guarantee.
+
+## Backend alignment checklist
+
+Confirm server-issued sessions and roles, establishment ownership (including multiple destinations), scoped collection access, stable string IDs, request/response/error shapes, server timestamps, atomic status transitions and uniqueness, referential integrity, booking availability/capacity, review eligibility and moderation, pagination and filtering. Decide whether payments, notifications, real-time messaging, attachments, review editing and destination administration are in scope. Frontend guards cannot prevent direct API access or undo dispatched writes.
+
+See [testing and verification](TESTING_AND_VERIFICATION.md) for the latest merge results and remaining gaps.
+
+---
+
+## Historical requirements and verification archive
+
+The following original document is preserved verbatim for historical evidence. Earlier proposed rules, old branch references, baseline counts, 20-character review threshold and temporary UI limitations are superseded by the current sections above. Historical test outcomes are not automatically current regression passes.
+
+# Expanded Requirements and Backend Coordination
+
 This document expands the implemented frontend integration into the
 instructor-requested client/establishment workflows. It is a coordination
 document, not a finalized backend specification.

@@ -57,15 +57,7 @@ async function save() {
 </script>
 
 <template>
-  <div class="modal-backdrop" role="presentation" @mousedown="closeModal">
-    <div
-      aria-labelledby="edit-profile-title"
-      aria-modal="true"
-      class="review-modal"
-      role="dialog"
-      @mousedown.stop
-    >
-      <button aria-label="Close" :disabled="busy" class="modal-close" type="button" @click="closeModal">×</button>
+  <AppDialog dialog-class="review-modal" labelledby="edit-profile-title" :close-disabled="busy" @close="closeModal">
       <p class="eyebrow">PROFILE DETAILS</p>
       <h2 id="edit-profile-title">Edit Profile</h2>
       <form class="review-form edit-profile-form" @submit.prevent="save">
@@ -78,7 +70,7 @@ async function save() {
         <FormField label="Short bio">
           <textarea :disabled="busy" v-model="draft.bio" maxlength="160" name="bio" rows="4" />
         </FormField>
-        <p v-if="error" class="form-error">
+        <p v-if="error" class="form-error" role="alert">
           {{ error }}
         </p>
 
@@ -92,6 +84,5 @@ async function save() {
           <AppButton variant="secondary" :disabled="busy" @click="closeModal">Cancel</AppButton>
         </div>
       </form>
-    </div>
-  </div>
+  </AppDialog>
 </template>

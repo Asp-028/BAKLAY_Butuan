@@ -2,8 +2,7 @@
 export default defineNuxtConfig({
   compatibilityDate: "2026-12-01",
 
-  // The prototype keeps accounts, reviews and saved places in the browser
-  // (localStorage), so the app renders on the client.
+  // Client-rendered SPA with mock API integration and browser-local preferences.
   ssr: false,
   spaLoadingTemplate: false,
   devtools: { enabled: false },
@@ -19,7 +18,9 @@ export default defineNuxtConfig({
     "~/assets/css/reset.css",
     "~/assets/css/main.css",
     "~/assets/css/footer.css",
+    "~/assets/css/bookings.css",
     "~/assets/css/motion.css",
+    "~/assets/css/accessibility.css",
   ],
 
   app: {

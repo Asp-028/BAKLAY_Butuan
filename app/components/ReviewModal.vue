@@ -1,4 +1,3 @@
-
 <script setup lang="ts">
 const props = withDefaults(
   defineProps<{
@@ -79,8 +78,8 @@ function validate() {
     return "Choose a star rating from 1 to 5.";
   }
 
-  if (characterCount.value < 20) {
-    return "Review comment must be at least 20 characters.";
+  if (characterCount.value < 10) {
+    return "Review comment must be at least 10 characters.";
   }
 
   if (characterCount.value > 1000) {
@@ -129,28 +128,7 @@ function closeModal() {
 </script>
 
 <template>
-  <div
-    class="modal-backdrop"
-    role="presentation"
-    @mousedown="closeModal"
-  >
-    <div
-      aria-labelledby="review-modal-title"
-      aria-modal="true"
-      class="review-modal"
-      role="dialog"
-      @mousedown.stop
-    >
-      <button
-        class="modal-close"
-        type="button"
-        aria-label="Close"
-        :disabled="submitting"
-        @click="closeModal"
-      >
-        ×
-      </button>
-
+  <AppDialog dialog-class="review-modal" labelledby="review-modal-title" :close-disabled="submitting" @close="closeModal">
       <div v-if="submitted" class="confirmation-state">
         <span class="confirmation-icon">✓</span>
 
@@ -254,7 +232,7 @@ function closeModal() {
 
           <small>
             {{ characterCount }}/1000 characters
-            · Minimum 20 characters
+            · Minimum 10 characters
           </small>
 
           <p class="prototype-note">
@@ -289,6 +267,5 @@ function closeModal() {
           </div>
         </form>
       </template>
-    </div>
-  </div>
+  </AppDialog>
 </template>

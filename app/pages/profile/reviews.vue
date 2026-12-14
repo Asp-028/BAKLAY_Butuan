@@ -1,4 +1,3 @@
-
 <script setup lang="ts">
 useHead({ title: "My Reviews · Baklay Butuan" });
 
@@ -26,7 +25,7 @@ const { isClient } = useSession();
             ? "—"
             : myReviews.length
         }}
-        reviews
+        {{ myReviews.length === 1 && !reviewsLoading && !reviewsError ? "review" : "reviews" }}
       </span>
     </div>
 

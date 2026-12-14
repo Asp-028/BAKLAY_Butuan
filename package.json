@@ -9,6 +9,7 @@
     "build": "nuxt build",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
+    "test": "node --test tests/bookings.test.ts tests/inquiries.test.ts tests/messaging.test.ts",
     "postinstall": "nuxt prepare",
     "mock": "json-server mock/db.json --port 3001"
   },

@@ -8,6 +8,7 @@ const isDark = computed(() => theme.value === "dark");
 
 <template>
   <button
+    aria-label="Dark mode"
     :aria-pressed="isDark"
     :class="variant === 'auth' ? 'auth-theme-toggle' : 'theme-toggle'"
     type="button"

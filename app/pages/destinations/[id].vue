@@ -1,4 +1,3 @@
-
 <script setup lang="ts">
 import type {
   DestinationViewModel,
@@ -39,7 +38,7 @@ const {
   refreshReviews,
 } = useReviews();
 
-const { user, profile, isClient } = useSession();
+const { user, profile, isClient, isAuthenticated } = useSession();
 
 onMounted(refreshReviews);
 
@@ -51,6 +50,57 @@ const error = ref<string | null>(null);
 
 const galleryIndex = ref(0);
 const reviewOpen = ref(false);
+const { startConversation, loading: chatLoading, error: chatApiError } = useMessaging();
+const chatBusy = ref(false);
+const chatError = ref("");
+let chatVersion = 0;
+const actionModal = ref<"booking" | "inquiry" | null>(null);
+const canContact = computed(() => {
+  const id = place.value?.establishmentId;
+  return isAuthenticated.value && !!user.value && isClient.value &&
+    typeof id === "string" && !!id.trim() && id === id.trim() && id !== "." && id !== "..";
+});
+const canBook = computed(() => canContact.value && place.value?.isBookable === true);
+function openAction(action: "booking" | "inquiry") {
+  if (chatBusy.value || actionModal.value || reviewOpen.value || !(action === "booking" ? canBook.value : canContact.value)) return;
+  actionModal.value = action;
+}
+function resetChat() {
+  chatVersion++;
+  chatBusy.value = false;
+  chatError.value = "";
+}
+watch([user, isClient, isAuthenticated, () => route.params.id, () => place.value?.establishmentId], () => {
+  actionModal.value = null;
+  resetChat();
+}, { flush: "sync" });
+
+async function openChat() {
+  const destination = place.value;
+  const clientId = user.value;
+  if (!destination || !clientId || !canContact.value || chatBusy.value || chatLoading.value || actionModal.value || reviewOpen.value) return;
+  const version = ++chatVersion;
+  chatBusy.value = true;
+  chatError.value = "";
+  try {
+    const result = await startConversation({ destinationId: destination.id });
+    if (version !== chatVersion) return;
+    if (!result) {
+      chatError.value = chatApiError.value || "Unable to open chat. Please try again.";
+      return;
+    }
+    if (result.clientId !== clientId || result.destinationId !== destination.id || result.establishmentId !== destination.establishmentId || !result.id?.trim() || result.id !== result.id.trim() || result.id === "." || result.id === "..") {
+      chatError.value = "The returned conversation does not match this destination.";
+      return;
+    }
+    const failure = await router.push({ path: "/messages", query: { c: result.id } });
+    if (version === chatVersion && failure) chatError.value = "Unable to open Messages. Please try again.";
+  } catch {
+    if (version === chatVersion) chatError.value = "Unable to open chat. Please try again.";
+  } finally {
+    if (version === chatVersion) chatBusy.value = false;
+  }
+}
 
 let requestVersion = 0;
 
@@ -68,6 +118,7 @@ async function loadDestination() {
   allPlaces.value = [];
   galleryIndex.value = 0;
   reviewOpen.value = false;
+  actionModal.value = null;
 
   try {
     const destinations =
@@ -128,6 +179,7 @@ onMounted(loadDestination);
 
 onBeforeUnmount(() => {
   requestVersion++;
+  chatVersion++;
 });
 
 const variant = computed(() =>
@@ -278,7 +330,7 @@ const authorName = (review: ReviewViewModel) =>
             :destination-id="place.id"
             :place-name="place.name"
           />
-          <div class="detail-rating">
+          <div class="detail-rating" role="img" :aria-label="`${score.rating.toFixed(1)} out of 5 stars, sample rating`">
             <AppIcon name="star" :size="20" />
               <strong>{{ score.rating.toFixed(1) }}</strong>
               <span>Sample rating</span>
@@ -305,12 +357,13 @@ const authorName = (review: ReviewViewModel) =>
         :destination-id="place.id"
         :place-name="place.name"
       />
-      <div class="gallery-thumbnails" aria-label="Photo gallery">
+      <div class="gallery-thumbnails" role="group" aria-label="Photo gallery">
         <button
           v-for="index in thumbnailIndexes"
           :key="galleryLabels[index]"
           :aria-label="`Show ${galleryLabels[index]}`"
           :class="{ 'is-active': galleryIndex === index }"
+          :aria-pressed="galleryIndex === index"
           type="button"
           @click="galleryIndex = index"
         >
@@ -348,7 +401,7 @@ const authorName = (review: ReviewViewModel) =>
           </div>
           <div>
             <dt>Sample hours</dt>
-            <dd>Daily ┬╖ 8:00 AMΓÇô7:00 PM</dd>
+            <dd>Daily · 8:00 AM–7:00 PM</dd>
           </div>
           <div>
             <dt>Sample contact</dt>
@@ -359,6 +412,12 @@ const authorName = (review: ReviewViewModel) =>
             <dd>Butuan City, Agusan del Norte</dd>
           </div>
         </dl>
+        <div v-if="canContact" class="place-actions">
+          <AppButton v-if="canBook" :disabled="chatBusy" @click="openAction('booking')">Request a Booking</AppButton>
+          <AppButton variant="secondary" :disabled="chatBusy" @click="openAction('inquiry')">Send an Inquiry</AppButton>
+          <AppButton variant="secondary" :disabled="chatBusy || chatLoading || !!actionModal || reviewOpen" @click="openChat">{{ chatBusy ? "Opening chat..." : "Chat" }}</AppButton>
+          <p v-if="chatError" class="form-error" role="alert">{{ chatError }}</p>
+        </div>
         <small>Hours and contact information are fictional prototype content.</small>
       </aside>
     </section>
@@ -379,6 +438,7 @@ const authorName = (review: ReviewViewModel) =>
 
         <AppButton
           v-if="isClient"
+           :disabled="chatBusy || !!actionModal"
           @click="reviewOpen = true"
         >
           Write a Review
@@ -480,6 +540,8 @@ const authorName = (review: ReviewViewModel) =>
       </div>
     </section>
 
+    <BookingModal v-if="actionModal === 'booking' && canBook" :place="place" @close="actionModal = null" />
+    <InquiryModal v-if="actionModal === 'inquiry' && canContact" :place="place" @close="actionModal = null" />
     <ReviewModal
       v-if="reviewOpen"
       :initial-destination-id="place.id"

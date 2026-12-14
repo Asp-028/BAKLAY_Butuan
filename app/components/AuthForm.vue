@@ -1,3 +1,4 @@
+
 <script setup lang="ts">
 const props = defineProps<{
   mode: "login" | "register";
@@ -87,6 +88,8 @@ async function submit() {
   password.value = "";
   confirmation.value = "";
 
+  // Establishment-specific routing will be enabled
+  // when the bookings interface is API-integrated.
   await navigateTo("/", { replace: true });
 }
 
@@ -100,27 +103,52 @@ function forgotPassword() {
   <main class="auth-page">
     <div class="auth-decoration auth-decoration-one" />
     <div class="auth-decoration auth-decoration-two" />
+
     <ThemeToggle variant="auth" />
+
     <section class="auth-container" aria-labelledby="auth-title">
       <NuxtLink class="auth-brand" to="/login">
-        <img alt="Baklay Butuan — Wander, Discover, Connect" :src="logoSrc" />
+        <img
+          alt="Baklay Butuan — Wander, Discover, Connect"
+          :src="logoSrc"
+        />
       </NuxtLink>
+
       <p class="eyebrow">BAKLAY BUTUAN ACCOUNT</p>
-      <h1 id="auth-title">{{ isLogin ? "Welcome back" : "Join Baklay Butuan" }}</h1>
+
+      <h1 id="auth-title">
+        {{ isLogin ? "Welcome back" : "Join Baklay Butuan" }}
+      </h1>
+
       <p class="auth-intro">
         {{
           isLogin
             ? "Sign in to continue sharing your Butuan discoveries."
-            : "Create an account to save and share experiences."
+            : "Create a client account to save and share experiences."
         }}
       </p>
+
       <form class="auth-form" novalidate @submit.prevent="submit">
         <FormField v-if="!isLogin" label="NAME">
-          <input v-model="name" name="name" placeholder="Your display name" type="text" />
+          <input
+            v-model="name"
+            name="name"
+            placeholder="Your display name"
+            type="text"
+            autocomplete="name"
+          />
         </FormField>
+
         <FormField label="EMAIL">
-          <input v-model="email" name="email" placeholder="you@example.com" type="email" />
+          <input
+            v-model="email"
+            name="email"
+            placeholder="you@example.com"
+            type="email"
+            autocomplete="email"
+          />
         </FormField>
+
         <FormField label="PASSWORD">
           <span class="password-field">
             <input
@@ -128,17 +156,37 @@ function forgotPassword() {
               name="password"
               placeholder="Enter your password"
               :type="showPassword ? 'text' : 'password'"
+              :autocomplete="isLogin ? 'current-password' : 'new-password'"
             />
-            <button type="button" @click="showPassword = !showPassword">
+
+            <button
+              type="button"
+              :aria-pressed="showPassword"
+              @click="showPassword = !showPassword"
+            >
               {{ showPassword ? "Hide" : "Show" }}
             </button>
           </span>
         </FormField>
+
         <FormField v-if="!isLogin" label="CONFIRM PASSWORD">
-          <input v-model="confirmation" name="confirmation" placeholder="Repeat your password" type="password" />
+          <input
+            v-model="confirmation"
+            name="confirmation"
+            placeholder="Repeat your password"
+            type="password"
+            autocomplete="new-password"
+          />
         </FormField>
-        <p v-if="error" class="form-error">{{ error }}</p>
-        <p v-if="notice" class="form-notice">{{ notice }}</p>
+
+        <p v-if="error" class="form-error" role="alert">
+          {{ error }}
+        </p>
+
+        <p v-if="notice" class="form-notice" role="status">
+          {{ notice }}
+        </p>
+
         <AppButton
           class="auth-submit"
           type="submit"
@@ -156,11 +204,27 @@ function forgotPassword() {
           }}
         </AppButton>
       </form>
-      <button v-if="isLogin" class="forgot-button" type="button" @click="forgotPassword">Forgot password?</button>
+
+      <button
+        v-if="isLogin"
+        class="forgot-button"
+        type="button"
+        @click="forgotPassword"
+      >
+        Forgot password?
+      </button>
+
       <p class="auth-switch">
-        {{ isLogin ? "Need an account? " : "Already joined? "
-        }}<NuxtLink :to="isLogin ? '/register' : '/login'">{{ isLogin ? "Sign up" : "Log in" }}</NuxtLink>
+        {{ isLogin ? "Need an account? " : "Already joined? " }}
+        <NuxtLink :to="isLogin ? '/register' : '/login'">
+          {{ isLogin ? "Sign up" : "Log in" }}
+        </NuxtLink>
       </p>
+
+      <p v-if="!isLogin" class="form-notice">
+        Establishment accounts require authorized provisioning.
+      </p>
+
       <p class="prototype-disclaimer">
         Development environment only. Accounts are verified
         using the mock API. Do not use real passwords.

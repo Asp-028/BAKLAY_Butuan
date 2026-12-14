@@ -1,3 +1,4 @@
+
 import { storeToRefs } from "pinia";
 import type { Profile } from "~/types";
 import type {
@@ -25,6 +26,10 @@ export function useSession() {
     () => currentUser.value?.name ?? ""
   );
 
+  const role = computed(
+    () => currentUser.value?.role ?? null
+  );
+
   async function signIn(payload: LoginPayload) {
     return await authStore.login(payload);
   }
@@ -36,6 +41,12 @@ export function useSession() {
   function logout() {
     authStore.logout();
     removeItem(storageKeys.user);
+
+    try {
+      sessionStorage.removeItem(storageKeys.user);
+    } catch {
+      // Browser storage may be unavailable.
+    }
   }
 
   async function updateProfile(nextProfile: Profile) {
@@ -66,7 +77,6 @@ export function useSession() {
       bio: nextProfile.bio,
     };
 
-    // Username and bio are browser-local until supported by the API.
     writeJson(
       storageKeys.profile(accountId),
       profile.value
@@ -77,16 +87,24 @@ export function useSession() {
 
   function setProfileImage(image: string) {
     const accountId = user.value;
-    if (!accountId || !isAuthenticated.value) return false;
+
+    if (!accountId || !isAuthenticated.value) {
+      return false;
+    }
+
     const key = storageKeys.profileImage(accountId);
-    // Verify storage directly so blocked storage is not mistaken for removal.
+
     try {
       if (image) localStorage.setItem(key, image);
       else localStorage.removeItem(key);
-      if (localStorage.getItem(key) !== (image || null)) return false;
+
+      if (localStorage.getItem(key) !== (image || null)) {
+        return false;
+      }
     } catch {
       return false;
     }
+
     profileImage.value = image;
     return true;
   }
@@ -94,6 +112,7 @@ export function useSession() {
   return {
     user,
     currentUser,
+    role,
     profile,
     profileImage,
     displayName,

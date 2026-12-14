@@ -15,6 +15,10 @@ const circle = (cx: string, cy: string, r: string): IconShape => ({
 export const iconShapes: Record<IconName, IconShape[]> = {
   arrow: [path("M5 12h14"), path("m14 7 5 5-5 5")],
   bed: [path("M3 18v-7h18v7"), path("M5 11V6h6a3 3 0 0 1 3 3v2"), path("M3 15h18M5 18v2M19 18v2")],
+  calendar: [
+    { tag: "rect", attrs: { x: "3", y: "5", width: "18", height: "16", rx: "2" } },
+    path("M3 10h18M8 3v4M16 3v4"),
+  ],
   camera: [
     path(
       "M14.5 5 13 3h-2L9.5 5H5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z",

@@ -24,6 +24,7 @@ async function refreshProfile() {
 onMounted(refreshProfile);
 const {
   user,
+  isEstablishment,
   profile,
   profileImage,
   setProfileImage,
@@ -133,7 +134,7 @@ function uploadProfilePhoto(event: Event) {
             <small>Profile photo is saved on this browser only.</small>
           </div>
         <div>
-          <p class="eyebrow">MY PROFILE</p>
+          <p class="eyebrow">{{ isEstablishment ? "ESTABLISHMENT PROFILE" : "MY PROFILE" }}</p>
           <h1>{{ profile.name }}</h1>
           <p class="profile-username">{{ profile.username }}</p>
           <p class="profile-bio">{{ profile.bio }}</p>
@@ -146,7 +147,7 @@ function uploadProfilePhoto(event: Event) {
                       : myReviews.length
                   }}
                 </strong>
-                reviews
+                {{ myReviews.length === 1 && !reviewsLoading && !reviewsError ? "review" : "reviews" }}
               </span>
             <span>
               <strong>
@@ -168,7 +169,7 @@ function uploadProfilePhoto(event: Event) {
           <button v-if="profileImage" class="profile-remove" type="button" @click="removeProfilePhoto">
             Remove profile photo
           </button>
-          <p v-if="uploadError" class="form-error">{{ uploadError }}</p>
+          <p v-if="uploadError" class="form-error" role="alert">{{ uploadError }}</p>
         </div>
       </div>
     </section>
@@ -177,6 +178,7 @@ function uploadProfilePhoto(event: Event) {
         v-for="tab in tabs"
         :key="tab.to"
         :class="{ 'is-active': route.path === tab.to }"
+        :aria-current="route.path === tab.to ? 'page' : undefined"
         type="button"
         @click="navigateTo(tab.to)"
       >
