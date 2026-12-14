@@ -9,4 +9,8 @@ export interface Destination {
   featured: boolean
   establishmentId: string | null
   isBookable: boolean
+
+  // Optional presentation metadata.
+  photos?: string[]
+  placeholder?: string
 }

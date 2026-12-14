@@ -1,12 +1,14 @@
 {
-  "destinations": [
+    "destinations": [
     {
       "id": "1",
       "name": "Balangay Shrine Museum",
       "location": "Butuan City",
-      "category": "Heritage",
+      "category": "Tourist Spots",
       "description": "A museum showcasing Butuan's ancient Balangay boats and maritime heritage.",
       "image": "",
+      "photos": [],
+      "placeholder": "Tourist spot",
       "rating": 4.8,
       "featured": true,
       "establishmentId": "3",
@@ -15,10 +17,17 @@
     {
       "id": "2",
       "name": "Bood Promontory Eco Park",
-      "location": "Butuan City",
-      "category": "Nature",
-      "description": "A historical and ecological park in Butuan City.",
-      "image": "",
+      "location": "Bancasi, Butuan City",
+      "category": "Tourist Spots",
+      "description": "A peaceful hilltop park with historical significance and wide city views.",
+      "image": "/images/places/bood-promontory-monument.webp",
+      "photos": [
+        "/images/places/bood-promontory-monument.webp",
+        "/images/places/bood-promontory-grotto.webp",
+        "/images/places/bood-promontory-balangay-marker.webp",
+        "/images/places/bood-promontory-suspension-bridge.webp"
+      ],
+      "placeholder": "Tourist spot",
       "rating": 4.5,
       "featured": true,
       "establishmentId": "3",
@@ -28,10 +37,120 @@
       "id": "3",
       "name": "Butuan National Museum",
       "location": "Butuan City",
-      "category": "Museum",
+      "category": "Tourist Spots",
       "description": "A museum featuring archaeological and cultural artifacts.",
       "image": "",
+      "photos": [],
+      "placeholder": "Tourist spot",
       "rating": 4.7,
+      "featured": false,
+      "establishmentId": null,
+      "isBookable": false
+    },
+    {
+      "id": "4",
+      "name": "Balangay Boat / Maritime Heritage",
+      "location": "Libertad, Butuan City",
+      "category": "Tourist Spots",
+      "description": "Explore Butuan City's traditional boatbuilding, maritime history, and the cultural legacy of the balangay.",
+      "image": "/images/heritage/balangay-maritime-heritage.webp",
+      "photos": [
+        "/images/heritage/balangay-maritime-heritage.webp"
+      ],
+      "placeholder": "Tourist spot",
+      "rating": 4.8,
+      "featured": true,
+      "establishmentId": null,
+      "isBookable": false
+    },
+    {
+      "id": "5",
+      "name": "The River House",
+      "location": "J.C. Aquino Avenue, Butuan City",
+      "category": "Accommodations",
+      "description": "A calm, locally inspired stay close to the heart of the city.",
+      "image": "https://images.unsplash.com/photo-1590923135219-3476213d2cfd?auto=format&fit=crop&w=1600&q=82",
+      "photos": [
+        "https://images.unsplash.com/photo-1590923135219-3476213d2cfd?auto=format&fit=crop&w=1600&q=82",
+        "https://images.unsplash.com/photo-1605538032432-a9f0c8d9baac?auto=format&fit=crop&w=1600&q=82",
+        "https://images.unsplash.com/photo-1785642548717-259afa62c791?auto=format&fit=crop&w=1600&q=82"
+      ],
+      "placeholder": "Hotel",
+      "rating": 4.9,
+      "featured": true,
+      "establishmentId": null,
+      "isBookable": false
+    },
+    {
+      "id": "6",
+      "name": "Almont Inland Resort",
+      "location": "J.C. Aquino Avenue, Butuan City",
+      "category": "Accommodations",
+      "description": "A garden resort offering restful rooms and warm Butuanon hospitality.",
+      "image": "/images/places/almont-inland-resort-sign.webp",
+      "photos": [
+        "/images/places/almont-inland-resort-sign.webp",
+        "/images/places/almont-inland-resort-pool.webp",
+        "/images/places/almont-inland-resort-dining.webp",
+        "/images/places/almont-inland-resort-rooms.webp"
+      ],
+      "placeholder": "Hotel",
+      "rating": 4.5,
+      "featured": false,
+      "establishmentId": null,
+      "isBookable": false
+    },
+    {
+      "id": "7",
+      "name": "Moss & Mug Café",
+      "location": "South Montilla Boulevard, Butuan City",
+      "category": "Cafés",
+      "description": "Locally roasted coffee and comforting pastries in a leafy setting.",
+      "image": "https://images.unsplash.com/photo-1777709352854-ca94b4564d22?auto=format&fit=crop&w=1600&q=82",
+      "photos": [
+        "https://images.unsplash.com/photo-1777709352854-ca94b4564d22?auto=format&fit=crop&w=1600&q=82",
+        "https://images.unsplash.com/photo-1779231926942-95810fc8eb33?auto=format&fit=crop&w=1600&q=82",
+        "https://images.unsplash.com/photo-1764175761426-d45812365326?auto=format&fit=crop&w=1600&q=82"
+      ],
+      "placeholder": "Café",
+      "rating": 4.7,
+      "featured": true,
+      "establishmentId": null,
+      "isBookable": false
+    },
+    {
+      "id": "8",
+      "name": "Lokal Butuan",
+      "location": "Rosales Avenue, Butuan City",
+      "category": "Restaurants",
+      "description": "Modern regional cooking inspired by familiar Caraga flavors.",
+      "image": "https://images.unsplash.com/photo-1537495988501-f9cd94a78f3e?auto=format&fit=crop&w=1600&q=82",
+      "photos": [
+        "https://images.unsplash.com/photo-1537495988501-f9cd94a78f3e?auto=format&fit=crop&w=1600&q=82",
+        "https://images.unsplash.com/photo-1583913459026-781129ce061f?auto=format&fit=crop&w=1600&q=82",
+        "https://images.unsplash.com/photo-1774896037166-a120b1433866?auto=format&fit=crop&w=1600&q=82"
+      ],
+      "placeholder": "Restaurant",
+      "rating": 4.6,
+      "featured": true,
+      "establishmentId": null,
+      "isBookable": false
+    },
+    {
+      "id": "9",
+      "name": "Margie's Kitchen",
+      "location": "J.C. Aquino Avenue, Butuan City",
+      "category": "Restaurants",
+      "description": "A welcoming local favorite for hearty meals and well-loved desserts.",
+      "image": "/images/places/margies-kitchen-storefront.jpg",
+      "photos": [
+        "/images/places/margies-kitchen-storefront.jpg",
+        "/images/places/margies-kitchen-interior.jpg",
+        "/images/places/margies-kitchen-pastries.jpg",
+        "/images/places/margies-kitchen-pasta.jpg"
+      ],
+      "placeholder": "Restaurant",
+      "rating": 4.8,
       "featured": false,
       "establishmentId": null,
       "isBookable": false

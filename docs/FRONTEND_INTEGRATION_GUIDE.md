@@ -526,3 +526,80 @@ Results are based on manual browser testing, developer confirmation, screenshots
 ### Next Phase
 
 Phase 7N.5B — Destination UI Integration.
+
+## Phase 7N.5B — Destination UI Integration
+
+**Status:** Completed — Mock API integration and responsive testing.
+
+### Implementation Summary
+
+- Reconciled the original mock destination dataset with the existing UI dataset, resulting in nine unique destinations and six featured destinations.
+- Preserved existing destination IDs, ownership assignments, booking eligibility, and review and saved-place references.
+- Standardized destination categories to match the existing UI filters.
+- Extended the Destination type with optional photo gallery and placeholder properties.
+- Introduced a DestinationViewModel and presentation adapter to maintain compatibility between API records and existing UI components.
+- Connected Featured Places and the Explore directory to the destination Pinia store.
+- Implemented client-side keyword search, category filtering, and minimum-rating filtering.
+- Connected destination detail pages to the destination service using page-local request state and stale-response protection.
+- Supported stable ID-based URLs and temporary backward compatibility with legacy slug-based URLs.
+- Preserved existing gallery variants, image placeholders, and related destination cards.
+- Implemented loading, error, empty, retry, and destination-not-found states.
+
+### Responsive UI Improvements
+
+- Enabled horizontal scrolling and navigation controls for the Featured Places carousel.
+- Implemented responsive carousel card widths across desktop, tablet, and mobile screens.
+- Corrected mobile hero composition, search input sizing, and category grid spacing.
+- Implemented responsive three-column, two-column, and single-column directory layouts.
+- Corrected destination detail heading, rating, favorite button, gallery, thumbnail, and sidebar overflow.
+- Preserved the existing visual identity, typography, imagery, and light/dark themes.
+
+### Testing Results
+
+| Test Group | Final Result |
+|---|---|
+| Homepage | 5/5 |
+| Directory and filters | 7/7 |
+| Destination details | 8/8 |
+| API failure and recovery | 5/5 |
+| Regression and visual checks | 5/5 |
+| Overall functional checkpoints | 30/30 |
+| Additional responsive retests | 12/12 |
+
+Initial browser testing passed 28 of 30 checkpoints. Two homepage presentation failures were addressed through responsive CSS corrections, followed by targeted visual regression testing.
+
+Automated browser measurements were reported at viewport widths of 418px, 540px, 768px, 1024px, and 1440px. Additional manual responsive checks at 320px, 375px, and 390px were reported as passed.
+
+The responsive retests overlap with existing functional checkpoints and should not be counted as entirely independent workflows.
+
+### Mock Data Baseline
+
+| Collection | Record Count |
+|---|---:|
+| Destinations | 9 |
+| Users | 3 |
+| Reviews | 3 |
+| Saved Places | 2 |
+| Bookings | 0 |
+| Inquiries | 0 |
+| Conversations | 0 |
+| Messages | 0 |
+
+Dataset reconciliation checks confirmed no duplicate destination IDs, broken review or saved-place destination references, or missing referenced local image files.
+
+### Known Limitations and Deferred Work
+
+- Destination ratings and descriptions remain sample mock data.
+- Actual review counts and review-derived ratings are pending review UI integration.
+- Saved Places and review interactions continue to use temporary prototype behavior until their respective integration phases.
+- Newly added destinations remain unowned and non-bookable until establishment assignments are confirmed.
+- Museum records without assigned photographs intentionally display placeholders.
+- External photographs depend on network availability.
+- Search and filtering are performed client-side. Server-side search and pagination remain deferred.
+- Destination detail retrieval currently uses collection retrieval followed by individual destination retrieval to support legacy URL resolution and related destinations.
+- Shared responsive CSS selectors require continued cross-module regression testing.
+- Actual backend contracts, production authorization, and establishment ownership assignments remain subject to team confirmation.
+
+### Next Phase
+
+Phase 7N.5C — Saved Places UI Integration.

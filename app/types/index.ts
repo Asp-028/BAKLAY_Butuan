@@ -12,6 +12,13 @@ export interface Establishment {
   photos: string[];
 }
 
+export interface DestinationViewModel extends Establishment {
+  id: string;
+  featured: boolean;
+  establishmentId: string | null;
+  isBookable: boolean;
+}
+
 export interface FeaturedPlace {
   name: string;
   category: string;

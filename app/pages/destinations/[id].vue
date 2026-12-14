@@ -1,10 +1,25 @@
+
 <script setup lang="ts">
-import { establishments } from "~/data/establishments";
-import type { ReviewViewModel } from "~/types";
+import type {
+  DestinationViewModel,
+  ReviewViewModel,
+} from "~/types";
 
-type GalleryVariant = "bood" | "balangay" | "almont" | "margies";
+import { useDestinationService } from "~/services/destination.service";
 
-// Places whose photo sets use a tailored gallery layout.
+import {
+  toDestinationViewModel,
+  toDestinationViewModels,
+} from "~/utils/destination-adapter";
+
+import { slugify } from "~/utils/places";
+
+type GalleryVariant =
+  | "bood"
+  | "balangay"
+  | "almont"
+  | "margies";
+
 const galleryVariants: Record<string, GalleryVariant> = {
   "Bood Promontory Eco Park": "bood",
   "Balangay Boat / Maritime Heritage": "balangay",
@@ -14,64 +29,221 @@ const galleryVariants: Record<string, GalleryVariant> = {
 
 const route = useRoute();
 const router = useRouter();
-const { reviews, ratingFor } = useReviews();
+
+const destinationService = useDestinationService();
+
+const { reviews } = useReviews();
 const { user, profile } = useSession();
+
+const place = ref<DestinationViewModel | null>(null);
+const allPlaces = ref<DestinationViewModel[]>([]);
+
+const loading = ref(true);
+const error = ref<string | null>(null);
 
 const galleryIndex = ref(0);
 const reviewOpen = ref(false);
 
-const slug = computed(() => String(route.params.id));
-const place = computed(() => establishments.find((item) => slugify(item.name) === slug.value));
-const variant = computed(() => (place.value ? galleryVariants[place.value.name] : undefined));
-const hasHeaderFavorite = computed(() => variant.value === "bood" || variant.value === "balangay");
+let requestVersion = 0;
 
-watch(slug, () => {
+const routeId = computed(() =>
+  String(route.params.id ?? ""),
+);
+
+async function loadDestination() {
+  const version = ++requestVersion;
+  const requestedId = routeId.value;
+
+  loading.value = true;
+  error.value = null;
+  place.value = null;
+  allPlaces.value = [];
   galleryIndex.value = 0;
+  reviewOpen.value = false;
+
+  try {
+    const destinations =
+      await destinationService.getDestinations();
+
+    if (version !== requestVersion) return;
+
+    // Prefer exact stable IDs.
+    const exactMatch = destinations.find(
+      (item) => item.id === requestedId,
+    );
+
+    // Temporarily support legacy name-based URLs.
+    const legacyMatches = destinations.filter(
+      (item) => slugify(item.name) === requestedId,
+    );
+
+    const matchedDestination =
+      exactMatch ??
+      (legacyMatches.length === 1
+        ? legacyMatches[0]
+        : undefined);
+
+    if (!matchedDestination) return;
+
+    const destination =
+      await destinationService.getDestinationById(
+        matchedDestination.id,
+      );
+
+    if (version !== requestVersion) return;
+
+    place.value =
+      toDestinationViewModel(destination);
+
+    allPlaces.value =
+      toDestinationViewModels(destinations);
+
+    if (!place.value) {
+      error.value =
+        "This destination has an unsupported category.";
+    }
+  } catch {
+    if (version === requestVersion) {
+      error.value =
+        "Failed to load destination details.";
+    }
+  } finally {
+    if (version === requestVersion) {
+      loading.value = false;
+    }
+  }
+}
+
+watch(routeId, loadDestination);
+
+onMounted(loadDestination);
+
+onBeforeUnmount(() => {
+  requestVersion++;
 });
 
+const variant = computed(() =>
+  place.value
+    ? galleryVariants[place.value.name]
+    : undefined,
+);
+
+const hasHeaderFavorite = computed(
+  () =>
+    variant.value === "bood" ||
+    variant.value === "balangay",
+);
+
 useHead(() => ({
-  title: place.value ? `${place.value.name} · Baklay Butuan` : "Place not found · Baklay Butuan",
+  title: loading.value
+    ? "Loading destination · Baklay Butuan"
+    : place.value
+      ? `${place.value.name} · Baklay Butuan`
+      : "Destination · Baklay Butuan",
 }));
 
-const score = computed(() => (place.value ? ratingFor(place.value) : { rating: 0, count: 0 }));
+const score = computed(() => ({
+  rating: Number(place.value?.rating ?? 0),
+}));
+
+// Prototype reviews remain separate until Phase 7N.5D.
 const placeReviews = computed(() =>
-  reviews.value.filter((review) => review.establishment === place.value?.name),
+  reviews.value.filter(
+    (review) =>
+      review.establishment === place.value?.name,
+  ),
 );
 
 const galleryLabels = computed(() => {
   if (!place.value) return [];
+
   const name = place.value.name;
+
   return place.value.photos.length
-    ? place.value.photos.map((_, index) => `${name} · view ${index + 1}`)
-    : [`${name} · main view`, `${name} · visitor perspective`, `${name} · interior or grounds`];
+    ? place.value.photos.map(
+        (_, index) => `${name} · view ${index + 1}`,
+      )
+    : [
+        `${name} · main view`,
+        `${name} · visitor perspective`,
+        `${name} · interior or grounds`,
+      ];
 });
 
-// Four-photo galleries show the other photos beside the selected one.
 const thumbnailIndexes = computed(() => {
   if (!place.value) return [];
-  if (variant.value === "almont" || variant.value === "margies") {
-    return place.value.photos.map((_, index) => index).filter((index) => index !== galleryIndex.value);
+
+  if (
+    variant.value === "almont" ||
+    variant.value === "margies"
+  ) {
+    return place.value.photos
+      .map((_, index) => index)
+      .filter(
+        (index) => index !== galleryIndex.value,
+      );
   }
-  return galleryLabels.value.map((_, index) => index);
+
+  return galleryLabels.value.map(
+    (_, index) => index,
+  );
 });
 
 const related = computed(() =>
   place.value
-    ? establishments
-        .filter((item) => item.category === place.value!.category && item.name !== place.value!.name)
+    ? allPlaces.value
+        .filter(
+          (item) =>
+            item.category === place.value!.category &&
+            item.id !== place.value!.id,
+        )
         .slice(0, 3)
     : [],
 );
 
-const authorName = (review: ReviewViewModel) => (review.authorId === user.value ? profile.value.name : review.name);
+const authorName = (review: ReviewViewModel) =>
+  review.authorId === user.value
+    ? profile.value.name
+    : review.name;
 </script>
 
 <template>
-  <main v-if="!place" class="directory-page">
+  <main v-if="loading" class="directory-page">
+    <div
+      class="page-width detail-not-found no-results"
+      role="status"
+    >
+      <h1>Loading destination...</h1>
+      <p>Retrieving destination information.</p>
+    </div>
+  </main>
+
+  <main v-else-if="error" class="directory-page">
+    <div
+      class="page-width detail-not-found no-results"
+      role="alert"
+    >
+      <h1>Unable to load destination</h1>
+      <p>{{ error }}</p>
+
+      <AppButton @click="loadDestination">
+        Try Again
+      </AppButton>
+
+      <AppButton to="/explore" variant="secondary">
+        Browse establishments
+      </AppButton>
+    </div>
+  </main>
+
+  <main v-else-if="!place" class="directory-page">
     <div class="page-width detail-not-found no-results">
       <h1>Place not found</h1>
-      <p>This sample establishment is not available.</p>
-      <AppButton to="/explore">Browse establishments</AppButton>
+      <p>This destination is not available.</p>
+
+      <AppButton to="/explore">
+        Browse establishments
+      </AppButton>
     </div>
   </main>
 
@@ -93,8 +265,8 @@ const authorName = (review: ReviewViewModel) => (review.authorId === user.value 
           <FavoriteButton :class="{ 'favorite-button--bood-header': hasHeaderFavorite }" :place-name="place.name" />
           <div class="detail-rating">
             <AppIcon name="star" :size="20" />
-            <strong>{{ score.rating.toFixed(1) }}</strong>
-            <span>{{ score.count }} reviews</span>
+              <strong>{{ score.rating.toFixed(1) }}</strong>
+              <span>Sample rating</span>
           </div>
         </div>
       </div>
@@ -141,8 +313,10 @@ const authorName = (review: ReviewViewModel) => (review.authorId === user.value 
         <h2>A Butuan place worth discovering</h2>
         <p>{{ place.description }}</p>
         <p>
-          This directory profile uses sample descriptive content for prototype demonstration.
-          Confirm current details directly with the establishment before visiting.
+          This destination information is retrieved from the
+          mock API for prototype demonstration.
+          Confirm current details directly with the establishment
+          before visiting.
         </p>
       </div>
       <aside class="place-info-card">
@@ -174,6 +348,7 @@ const authorName = (review: ReviewViewModel) => (review.authorId === user.value 
         <div>
           <p class="eyebrow">COMMUNITY FEEDBACK</p>
           <h2>Reviews of {{ place.name }}</h2>
+          <small>Prototype reviews — API integration pending.</small>
         </div>
         <AppButton @click="reviewOpen = true">Write a Review</AppButton>
       </div>
@@ -208,7 +383,11 @@ const authorName = (review: ReviewViewModel) => (review.authorId === user.value 
         </div>
       </div>
       <div class="results-grid">
-        <DestinationResultCard v-for="item in related" :key="item.name" :place="item" />
+        <DestinationResultCard
+          v-for="item in related"
+          :key="item.id"
+          :place="item"
+        />
       </div>
     </section>
 
