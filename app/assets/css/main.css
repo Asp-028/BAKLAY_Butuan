@@ -540,15 +540,15 @@ blockquote {
   overflow: hidden;
   color: var(--lavender);
   background: var(--deep-blue);
-  padding: 132px 30px;
+  padding: clamp(48px, 8vw, 96px) clamp(18px, 5vw, 30px);
 }
 
 .heritage-accent {
   position: absolute;
-  width: 340px;
-  height: 340px;
-  right: -130px;
-  top: -170px;
+  width: clamp(180px, 26vw, 340px);
+  aspect-ratio: 1;
+  right: clamp(-130px, -8vw, -80px);
+  top: clamp(-120px, -12vw, -80px);
   border: 54px solid var(--coral);
   border-radius: 50%;
   opacity: 0.35;
@@ -556,12 +556,18 @@ blockquote {
 
 .heritage-shell {
   position: relative;
+  width: 100%;
   max-width: 1500px;
   display: grid;
-  grid-template-columns: 0.78fr 1.22fr;
-  gap: clamp(70px, 8vw, 140px);
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  gap: clamp(40px, 6vw, 100px);
   align-items: center;
   margin: 0 auto;
+}
+
+.heritage-copy {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .heritage-eyebrow {
@@ -569,22 +575,25 @@ blockquote {
 }
 
 .heritage-copy h2 {
+  width: 100%;
   max-width: 590px;
   margin: 0;
   color: var(--lavender);
-  font-size: clamp(58px, 5vw, 82px);
+  font-size: clamp(34px, 5vw, 70px);
   line-height: 1.02;
 }
 
 .heritage-copy > p:not(.heritage-eyebrow) {
+  width: 100%;
   max-width: 520px;
-  margin: 30px 0 34px;
+  margin: clamp(20px, 3vw, 30px) 0 clamp(24px, 3vw, 34px);
   color: var(--travel-blue);
-  font-size: 17px;
+  font-size: clamp(15px, 1.3vw, 17px);
   line-height: 1.65;
 }
 
 .heritage-button {
+  max-width: 100%;
   color: var(--deep-blue);
   background: var(--orange);
 }
@@ -595,8 +604,10 @@ blockquote {
 
 .heritage-visual > .image-placeholder,
 .heritage-visual > .place-image {
-  min-height: 470px;
-  aspect-ratio: 1.6 / 1;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  aspect-ratio: 1.75 / 1;
   color: var(--travel-blue);
   border-color: var(--travel-blue);
   background:
@@ -840,33 +851,6 @@ blockquote {
     padding: 22px;
   }
 
-  .heritage-section {
-    padding: 86px 18px 74px;
-  }
-
-  .heritage-shell {
-    gap: 50px;
-  }
-
-  .heritage-copy h2 {
-    font-size: 47px;
-  }
-
-  .heritage-copy > p:not(.heritage-eyebrow) {
-    margin: 23px 0 28px;
-    font-size: 15px;
-  }
-
-  .heritage-visual > .image-placeholder,
-  .heritage-visual > .place-image {
-    min-height: 225px;
-    aspect-ratio: 1.3 / 1;
-  }
-
-  .heritage-tag {
-    left: 12px;
-    bottom: -18px;
-  }
 }
 
 /* Editorial, layered composition inspired by the supplied visual reference. */
@@ -1089,20 +1073,6 @@ blockquote {
   min-height: 235px;
 }
 
-.heritage-section {
-  padding: 78px 30px;
-}
-
-.heritage-copy h2 {
-  font-size: clamp(50px, 4.2vw, 70px);
-}
-
-.heritage-visual > .image-placeholder,
-.heritage-visual > .place-image {
-  min-height: 350px;
-  aspect-ratio: 1.75 / 1;
-}
-
 @media (max-width: 980px) {
   .hero {
     min-height: 540px;
@@ -1201,9 +1171,6 @@ blockquote {
     margin-top: 74px;
   }
 
-  .heritage-section {
-    padding: 70px 18px 62px;
-  }
 }
 
 .global-nav {
@@ -4489,41 +4456,51 @@ body {
     width: 100%;
   }
 
-  .heritage-copy,
-  .heritage-visual {
-    min-width: 0;
-    max-width: 100%;
-  }
-
   .heritage-copy h2,
   .heritage-copy > p {
     overflow-wrap: anywhere;
   }
-
-  .heritage-visual > .image-placeholder,
-  .heritage-visual > .place-image {
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-  }
 }
 
 @media (max-width: 680px) {
+  .heritage-shell {
+    gap: clamp(28px, 8vw, 50px);
+  }
+
   .heritage-copy h2 {
     font-size: clamp(34px, 8vw, 47px);
   }
 
   .heritage-visual > .image-placeholder,
   .heritage-visual > .place-image {
-    min-height: 0;
     aspect-ratio: 1.3 / 1;
   }
 
-  .heritage-button {
-    max-width: 100%;
-  }
-
   .heritage-tag {
+    left: 12px;
+    bottom: -18px;
     max-width: calc(100% - 24px);
+  }
+}
+
+/* Hero heading refinement */
+.hero .hero-copy h1 {
+  max-width: 100%;
+  font-size: clamp(52px, 5vw, 86px);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-align: left;
+  text-wrap: balance;
+}
+
+@media (max-width: 768px) {
+  .hero .hero-copy h1 {
+    font-size: clamp(42px, 9vw, 68px);
+  }
+}
+
+@media (max-width: 540px) {
+  .hero .hero-copy h1 {
+    font-size: clamp(36px, 10vw, 54px);
   }
 }
