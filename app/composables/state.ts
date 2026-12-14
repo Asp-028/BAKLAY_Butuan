@@ -14,16 +14,36 @@ export const newProfile = (name: string): Profile => ({
   bio: DEFAULT_BIO,
 });
 
-export const useUserState = () =>
-  useState<string | null>("user", () => readItem(storageKeys.user));
+export const useUserState = () => {
+  const authStore = useAuthStore();
+
+  return computed<string | null>(() =>
+    authStore.isAuthenticated
+      ? authStore.currentUser?.id ?? null
+      : null
+  );
+};
 
 export const useProfileState = () => {
-  const user = useUserState();
-  return useState<Profile>("profile", () =>
-    user.value
-      ? readJson(storageKeys.profile(user.value), newProfile(user.value))
-      : emptyProfile(),
-  );
+  const authStore = useAuthStore();
+
+  return useState<Profile>("profile", () => {
+    const account = authStore.currentUser;
+
+    if (!authStore.isAuthenticated || !account) {
+      return emptyProfile();
+    }
+
+    const localProfile = readJson(
+      storageKeys.profile(account.id),
+      newProfile(account.name)
+    );
+
+    return {
+      ...localProfile,
+      name: account.name,
+    };
+  });
 };
 
 export const useProfileImageState = () => {

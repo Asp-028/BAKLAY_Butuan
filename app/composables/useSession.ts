@@ -1,66 +1,115 @@
+import { storeToRefs } from "pinia";
 import type { Profile } from "~/types";
+import type {
+  LoginPayload,
+  RegisterPayload,
+} from "~/types/auth";
 
-/**
- * Prototype account session. Nothing is sent to a server: the account id and
- * profile live in this browser only, until the backend API is connected.
- */
 export function useSession() {
+  const authStore = useAuthStore();
+
+  const {
+    currentUser,
+    isAuthenticated,
+    isClient,
+    isEstablishment,
+    loading,
+    error,
+  } = storeToRefs(authStore);
+
   const user = useUserState();
   const profile = useProfileState();
   const profileImage = useProfileImageState();
-  const favorites = useFavoritesState();
-  const pendingFavorite = usePendingFavoriteState();
-  const favoritePrompt = useFavoritePromptState();
 
-  const displayName = computed(() => profile.value.name || user.value || "");
+  const displayName = computed(
+    () => currentUser.value?.name ?? ""
+  );
 
-  function signIn(accountId: string, displayName?: string) {
-    const fallbackName = displayName || accountId.split("@")[0] || accountId;
-    user.value = accountId;
-    writeItem(storageKeys.user, accountId);
+  async function signIn(payload: LoginPayload) {
+    return await authStore.login(payload);
+  }
 
-    const nextProfile = readJson(storageKeys.profile(accountId), newProfile(fallbackName));
-    profile.value = nextProfile;
-    writeJson(storageKeys.profile(accountId), nextProfile);
-
-    profileImage.value = readItem(storageKeys.profileImage(accountId)) ?? "";
-    favorites.value = readJson<string[]>(storageKeys.favorites(accountId), []);
-
-    const pending = pendingFavorite.value;
-    if (pending) {
-      if (!favorites.value.includes(pending)) favorites.value = [...favorites.value, pending];
-      pendingFavorite.value = null;
-      favoritePrompt.value = null;
-    }
-    writeJson(storageKeys.favorites(accountId), favorites.value);
+  async function register(payload: RegisterPayload) {
+    return await authStore.register(payload);
   }
 
   function logout() {
-    user.value = null;
+    authStore.logout();
     removeItem(storageKeys.user);
-    profile.value = emptyProfile();
-    profileImage.value = "";
-    favorites.value = [];
   }
 
-  function updateProfile(nextProfile: Profile) {
-    profile.value = nextProfile;
-    if (user.value) writeJson(storageKeys.profile(user.value), nextProfile);
+  async function updateProfile(nextProfile: Profile) {
+    const account = currentUser.value;
+
+    if (!isAuthenticated.value || !account) {
+      return false;
+    }
+
+    const accountId = account.id;
+
+    const updatedUser = await authStore.updateProfile({
+      name: nextProfile.name,
+      email: account.email,
+    });
+
+    if (
+      !updatedUser ||
+      !isAuthenticated.value ||
+      currentUser.value?.id !== accountId
+    ) {
+      return false;
+    }
+
+    profile.value = {
+      name: updatedUser.name,
+      username: nextProfile.username,
+      bio: nextProfile.bio,
+    };
+
+    // Username and bio are browser-local until supported by the API.
+    writeJson(
+      storageKeys.profile(accountId),
+      profile.value
+    );
+
+    return true;
   }
 
   function setProfileImage(image: string) {
+    const accountId = user.value;
+
+    if (!accountId || !isAuthenticated.value) {
+      return;
+    }
+
     profileImage.value = image;
-    if (!user.value) return;
-    if (image) writeItem(storageKeys.profileImage(user.value), image);
-    else removeItem(storageKeys.profileImage(user.value));
+
+    // Profile images are currently browser-local.
+    if (image) {
+      writeItem(
+        storageKeys.profileImage(accountId),
+        image
+      );
+    } else {
+      removeItem(
+        storageKeys.profileImage(accountId)
+      );
+    }
   }
 
   return {
     user,
+    currentUser,
     profile,
     profileImage,
     displayName,
+    isAuthenticated,
+    isClient,
+    isEstablishment,
+    loading,
+    error,
     signIn,
+    register,
     logout,
     updateProfile,
     setProfileImage,

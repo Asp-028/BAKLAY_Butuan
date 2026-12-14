@@ -461,3 +461,68 @@ The UI developer can immediately integrate destination collection/Explore,
 home featured rendering, and auth form pages. Destination details, profile,
 reviews, Saved Places, community, and reactive header account state require
 new UI pages/components or explicit UI-branch work.
+
+## Phase 7N.5A — Authentication and Session UI Integration
+
+**Date:** December 14, 2026  
+**Status:** Completed — mock API integration  
+**Branch:** `integration/ui-api-bridge`
+
+### Implementation Summary
+
+- Connected the existing login and registration forms to the Pinia authentication store and mock API.
+- Replaced prototype LocalStorage authentication with cookie-backed Pinia session state.
+- Integrated authentication-aware global route middleware while preserving the existing sign-in-first browsing policy.
+- Implemented asynchronous form submission, input validation, loading guards, and error handling.
+- Synchronized authenticated account information across the navbar and profile pages.
+- Connected profile name updates to the mock API.
+- Implemented account-specific synchronization of browser-local profile information and profile photos.
+- Preserved the existing UI design and component structure.
+
+### Modified Files
+
+- `app/components/AuthForm.vue`
+- `app/components/profile/EditProfileModal.vue`
+- `app/composables/state.ts`
+- `app/composables/useSession.ts`
+- `app/middleware/auth.global.ts`
+- `app/pages/profile.vue`
+- `app/plugins/session-sync.client.ts` — newly created
+
+### Testing Results
+
+| Test Group | Passed | Total |
+|---|---:|---:|
+| A — Route protection | 3 | 3 |
+| B — Login and session persistence | 8 | 8 |
+| C — Registration and validation | 8 | 8 |
+| D — Profile and account isolation | 10 | 10 |
+| E — API failure and recovery | 5 | 5 |
+| F — Final UI regression | 5 | 5 |
+| **Total** | **39** | **39** |
+
+Results are based on manual browser testing, developer confirmation, screenshots, and selected mock API record verification.
+
+### Final Verification
+
+- Implementation diff reviewed.
+- Git whitespace validation passed.
+- Production build completed successfully in 19.7 seconds.
+- Temporary test accounts removed.
+- Original mock database restored.
+- No temporary test pages introduced.
+
+### Known Limitations
+
+- Authentication remains mock-based and is not production-secure.
+- Username, biography, and profile photos remain browser-local.
+- Password recovery is unavailable in the mock API.
+- Public registration creates client accounts only.
+- Establishment-specific UI workflows remain pending.
+- Destination, review, and Saved Places UI data integration remains pending.
+- Controlled asynchronous race conditions and malformed-cookie scenarios were not independently repeated during this integration phase.
+- Production authentication, authorization, password hashing, and session security require backend implementation.
+
+### Next Phase
+
+Phase 7N.5B — Destination UI Integration.

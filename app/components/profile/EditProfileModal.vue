@@ -1,18 +1,44 @@
 <script setup lang="ts">
 const emit = defineEmits<{ close: [] }>();
-const { profile, updateProfile } = useSession();
+
+const {
+  profile,
+  updateProfile,
+  loading,
+  error: authError,
+} = useSession();
 
 const draft = reactive({ ...profile.value });
+const error = ref("");
 
-function save() {
+async function save() {
+  if (loading.value) return;
+
+  error.value = "";
+
   const name = draft.name.trim();
   const username = draft.username.trim();
-  if (!name || !username) return;
-  updateProfile({
+
+  if (!name || !username) {
+    error.value = "Name and username are required.";
+    return;
+  }
+
+  const success = await updateProfile({
     name,
-    username: username.startsWith("@") ? username : `@${username}`,
+    username: username.startsWith("@")
+      ? username
+      : `@${username}`,
     bio: draft.bio.trim(),
   });
+
+  if (!success) {
+    error.value =
+      authError.value ??
+      "Failed to update profile.";
+    return;
+  }
+
   emit("close");
 }
 </script>
@@ -39,8 +65,17 @@ function save() {
         <FormField label="Short bio">
           <textarea v-model="draft.bio" maxlength="160" name="bio" rows="4" />
         </FormField>
+        <p v-if="error" class="form-error">
+          {{ error }}
+        </p>
+
+        <p class="form-notice">
+          Username and bio are currently saved on this browser only.
+        </p>
         <div class="form-actions">
-          <AppButton type="submit">Save Changes</AppButton>
+          <AppButton type="submit" :disabled="loading">
+            {{ loading ? "Saving..." : "Save Changes" }}
+          </AppButton>
           <AppButton variant="secondary" @click="emit('close')">Cancel</AppButton>
         </div>
       </form>

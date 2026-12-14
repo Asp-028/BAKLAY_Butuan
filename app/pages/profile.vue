@@ -2,7 +2,12 @@
 useHead({ title: "My Profile · Baklay Butuan" });
 
 const route = useRoute();
-const { profile, profileImage, setProfileImage } = useSession();
+const {
+  user,
+  profile,
+  profileImage,
+  setProfileImage,
+} = useSession();
 const { myReviews, favorites } = useMyActivity();
 
 const editing = ref(false);
@@ -28,8 +33,16 @@ function uploadProfilePhoto(event: Event) {
     uploadError.value = "Choose an image smaller than 2.5 MB.";
     return;
   }
+  const accountId = user.value;
+  if (!accountId) return;
+
   const reader = new FileReader();
-  reader.onload = () => setProfileImage(String(reader.result));
+
+  reader.onload = () => {
+    if (user.value !== accountId) return;
+
+    setProfileImage(String(reader.result));
+  };
   reader.onerror = () => {
     uploadError.value = "That image could not be read. Try another file.";
   };
@@ -42,9 +55,23 @@ function uploadProfilePhoto(event: Event) {
     <section class="profile-hero">
       <div class="page-width profile-header">
         <div class="profile-photo-control">
-          <UserAvatar :image="profileImage" :name="profile.name" size="large" />
-          <label class="profile-upload">Change photo<input accept="image/*" type="file" @change="uploadProfilePhoto" /></label>
-        </div>
+            <UserAvatar
+              :image="profileImage"
+              :name="profile.name"
+              size="large"
+            />
+
+            <label class="profile-upload">
+              Change photo
+              <input
+                accept="image/*"
+                type="file"
+                @change="uploadProfilePhoto"
+              />
+            </label>
+
+            <small>Profile photo is saved on this browser only.</small>
+          </div>
         <div>
           <p class="eyebrow">MY PROFILE</p>
           <h1>{{ profile.name }}</h1>
