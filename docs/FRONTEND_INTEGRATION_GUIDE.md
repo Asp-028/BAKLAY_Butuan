@@ -599,9 +599,9 @@ new UI pages/components or explicit UI-branch work.
 
 ## Phase 7N.5A — Authentication and Session UI Integration
 
-**Date:** December 14, 2026  
-**Status:** Completed — mock API integration  
-**Branch:** `integration/ui-api-bridge`
+- **Date:** December 14, 2026
+- **Status:** Completed — mock API integration
+- **Branch:** `integration/ui-api-bridge`
 
 ### Implementation Summary
 
