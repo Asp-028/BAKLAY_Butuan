@@ -12,6 +12,7 @@ export default defineNuxtConfig({
     "~/assets/css/reset.css",
     "~/assets/css/main.css",
     "~/assets/css/footer.css",
+    "~/assets/css/bookings.css",
     "~/assets/css/motion.css",
     "~/assets/css/accessibility.css",
   ],

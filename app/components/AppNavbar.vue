@@ -1,5 +1,7 @@
 <script setup lang="ts">
-const { user, profileImage, displayName, logout } = useSession();
+const { user, role, profileImage, displayName, logout } = useSession();
+const { pendingCount } = useBookings();
+const { unreadCount } = useConversations();
 const { theme } = useTheme();
 const route = useRoute();
 
@@ -13,10 +15,18 @@ const logoSrc = computed(() =>
     : "/images/branding/baklay-butuan-logo.webp",
 );
 
+// Establishments see requests waiting for a reply; both roles see unread messages.
+const badges = computed<Record<string, number>>(() => ({
+  "/bookings": role.value === "establishment" ? pendingCount.value : 0,
+  "/messages": unreadCount.value,
+}));
+
 const mobileLinks = [
   { to: "/", label: "Home", icon: "home" },
   { to: "/explore", label: "Directory", icon: "pin" },
   { to: "/community", label: "Community", icon: "users" },
+  { to: "/bookings", label: "Bookings", icon: "calendar" },
+  { to: "/messages", label: "Messages", icon: "review" },
 ] as const;
 
 const accountLinks = [
@@ -76,6 +86,12 @@ onBeforeUnmount(() => {
       <NuxtLink to="/" exact-active-class="active">Home</NuxtLink>
       <NuxtLink to="/explore" active-class="active">Directory</NuxtLink>
       <NuxtLink to="/community" active-class="active">Community</NuxtLink>
+      <NuxtLink to="/bookings" active-class="active">
+        Bookings<span v-if="badges['/bookings']" class="count-badge">{{ badges["/bookings"] }}<span class="sr-only"> pending</span></span>
+      </NuxtLink>
+      <NuxtLink to="/messages" active-class="active">
+        Messages<span v-if="badges['/messages']" class="count-badge">{{ badges["/messages"] }}<span class="sr-only"> unread</span></span>
+      </NuxtLink>
     </nav>
     <div class="nav-actions">
       <div v-if="user" ref="accountControl" class="account-control">
@@ -124,7 +140,7 @@ onBeforeUnmount(() => {
         @click="closeMenus"
       >
         <AppIcon :name="link.icon" :size="18" />
-        <span>{{ link.label }}</span>
+        <span>{{ link.label }}<span v-if="badges[link.to]" class="count-badge">{{ badges[link.to] }}<span class="sr-only"> new</span></span></span>
       </NuxtLink>
       <div class="mobile-nav-divider" role="separator" />
       <NuxtLink

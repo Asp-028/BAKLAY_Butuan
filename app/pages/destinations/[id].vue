@@ -15,10 +15,12 @@ const galleryVariants: Record<string, GalleryVariant> = {
 const route = useRoute();
 const router = useRouter();
 const { reviews, ratingFor } = useReviews();
-const { user, profile } = useSession();
+const { user, role, managedPlace, profile } = useSession();
 
 const galleryIndex = ref(0);
 const reviewOpen = ref(false);
+const bookingOpen = ref(false);
+const inquiryOpen = ref(false);
 
 const slug = computed(() => String(route.params.id));
 const place = computed(() => establishments.find((item) => slugify(item.name) === slug.value));
@@ -165,6 +167,14 @@ const authorName = (review: Review) => (review.authorId === user.value ? profile
             <dd>Butuan City, Agusan del Norte</dd>
           </div>
         </dl>
+        <div v-if="role === 'client'" class="place-actions">
+          <AppButton @click="bookingOpen = true">Request a Booking</AppButton>
+          <AppButton variant="secondary" @click="inquiryOpen = true">Send an Inquiry</AppButton>
+          <AppButton :to="`/messages?to=${slug}`" variant="secondary">Chat</AppButton>
+        </div>
+        <div v-else-if="managedPlace === place.name" class="place-actions">
+          <AppButton to="/bookings">Manage Bookings</AppButton>
+        </div>
         <small>Hours and contact information are fictional prototype content.</small>
       </aside>
     </section>
@@ -213,5 +223,7 @@ const authorName = (review: Review) => (review.authorId === user.value ? profile
     </section>
 
     <ReviewModal v-if="reviewOpen" :initial-establishment="place.name" @close="reviewOpen = false" />
+    <BookingModal v-if="bookingOpen" :place="place" @close="bookingOpen = false" />
+    <InquiryModal v-if="inquiryOpen" :establishment="place.name" @close="inquiryOpen = false" />
   </main>
 </template>

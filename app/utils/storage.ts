@@ -37,11 +37,34 @@ export function removeItem(key: string) {
   }
 }
 
+// The signed-in account is also kept per tab, so a client and an establishment
+// can be signed in side by side in the same browser.
+
+export function readTabItem(key: string): string | null {
+  try {
+    return sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+export function writeTabItem(key: string, value: string | null) {
+  try {
+    if (value === null) sessionStorage.removeItem(key);
+    else sessionStorage.setItem(key, value);
+  } catch {
+    // Ignore: the account is still remembered for the whole browser.
+  }
+}
+
 /** localStorage keys, shared with the Figma prototype. */
 export const storageKeys = {
   user: "baklay-user",
   theme: "baklay-theme",
   reviews: "baklay-reviews",
+  bookings: "baklay-bookings",
+  conversations: "baklay-conversations",
+  account: (account: string) => `baklay-account:${account}`,
   profile: (account: string) => `baklay-profile:${account}`,
   profileImage: (account: string) => `baklay-profile-image:${account}`,
   favorites: (account: string) => `baklay-favorites:${account}`,

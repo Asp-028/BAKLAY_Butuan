@@ -1,9 +1,13 @@
 <script setup lang="ts">
+import { establishments } from "~/data/establishments";
+import type { Role } from "~/types";
+
 // Shared log in / sign up screen. This is a prototype: nothing is sent to a
 // server and no password is stored.
 const props = defineProps<{ mode: "login" | "register" }>();
 
-const { signIn } = useSession();
+const session = useSession();
+const { signIn } = session;
 const { theme } = useTheme();
 
 const isLogin = computed(() => props.mode === "login");
@@ -13,6 +17,14 @@ const logoSrc = computed(() =>
     : "/images/branding/baklay-butuan-logo.webp",
 );
 
+const roleOptions = [
+  { value: "client", label: "Client: book and message places" },
+  { value: "establishment", label: "Establishment: manage a place" },
+];
+const establishmentNames = establishments.map((place) => place.name);
+
+const role = ref<Role>("client");
+const establishment = ref("");
 const name = ref("");
 const email = ref("");
 const password = ref("");
@@ -21,19 +33,33 @@ const showPassword = ref(false);
 const error = ref("");
 const notice = ref("");
 
+const accountId = computed(() => email.value.trim().toLowerCase());
+
 function validate() {
   if (!email.value.trim().includes("@")) return "Enter a valid email address.";
   if (password.value.length < 6) return "Password must contain at least 6 characters.";
   if (!isLogin.value && !name.value.trim()) return "Enter your name.";
   if (!isLogin.value && password.value !== confirmation.value) return "Passwords do not match.";
+  if (!isLogin.value && role.value === "establishment" && !establishment.value) {
+    return "Choose the establishment you manage.";
+  }
+  if (!isLogin.value && readItem(storageKeys.account(accountId.value))) {
+    return "An account with this email already exists. Log in instead.";
+  }
   return "";
 }
 
 function submit() {
   error.value = validate();
   if (error.value) return;
-  signIn(email.value.trim().toLowerCase(), isLogin.value ? undefined : name.value.trim());
-  navigateTo("/");
+  if (isLogin.value) {
+    signIn(accountId.value);
+  } else if (role.value === "establishment") {
+    signIn(accountId.value, name.value.trim(), { role: "establishment", establishment: establishment.value });
+  } else {
+    signIn(accountId.value, name.value.trim(), { role: "client" });
+  }
+  navigateTo(session.role.value === "establishment" ? "/bookings" : "/");
 }
 
 function forgotPassword() {
@@ -60,6 +86,17 @@ function forgotPassword() {
         }}
       </p>
       <form class="auth-form" novalidate @submit.prevent="submit">
+        <template v-if="!isLogin">
+          <SelectField v-model="role" label="ACCOUNT TYPE" name="role" :options="roleOptions" />
+          <SelectField
+            v-if="role === 'establishment'"
+            v-model="establishment"
+            label="ESTABLISHMENT"
+            name="establishment"
+            :options="establishmentNames"
+            placeholder="Select the place you manage"
+          />
+        </template>
         <FormField v-if="!isLogin" label="NAME">
           <input v-model="name" name="name" placeholder="Your display name" type="text" />
         </FormField>

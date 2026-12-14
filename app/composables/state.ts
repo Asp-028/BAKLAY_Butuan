@@ -1,5 +1,5 @@
 import { sampleReviews } from "~/data/reviews";
-import type { Profile, Review, Theme } from "~/types";
+import type { Account, Booking, Conversation, Profile, Review, Theme } from "~/types";
 
 // Shared application state. Each piece is created once with useState and
 // starts from what this browser saved last time.
@@ -15,7 +15,18 @@ export const newProfile = (name: string): Profile => ({
 });
 
 export const useUserState = () =>
-  useState<string | null>("user", () => readItem(storageKeys.user));
+  useState<string | null>("user", () => readTabItem(storageKeys.user) ?? readItem(storageKeys.user));
+
+/** Accounts created before roles existed are clients. */
+export const savedAccount = (accountId: string) =>
+  readJson<Account>(storageKeys.account(accountId), { role: "client" });
+
+export const useAccountState = () => {
+  const user = useUserState();
+  return useState<Account>("account", () =>
+    user.value ? savedAccount(user.value) : { role: "client" },
+  );
+};
 
 export const useProfileState = () => {
   const user = useUserState();
@@ -53,6 +64,14 @@ export const useReviewsState = () =>
     ...readJson<Review[]>(storageKeys.reviews, []),
     ...sampleReviews,
   ]);
+
+export const useBookingsState = () =>
+  useState<Booking[]>("bookings", () => readJson<Booking[]>(storageKeys.bookings, []));
+
+export const useConversationsState = () =>
+  useState<Conversation[]>("conversations", () =>
+    readJson<Conversation[]>(storageKeys.conversations, []),
+  );
 
 export const useThemeState = () =>
   useState<Theme>("theme", () => (readItem(storageKeys.theme) === "dark" ? "dark" : "light"));

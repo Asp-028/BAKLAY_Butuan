@@ -47,11 +47,63 @@ export interface Profile {
   bio: string;
 }
 
+export type Role = "client" | "establishment";
+
+export interface Account {
+  role: Role;
+  /** Name of the place an establishment account manages. */
+  establishment?: string;
+}
+
+export type BookingStatus = "pending" | "confirmed" | "declined" | "cancelled";
+
+export interface BookingDetails {
+  /** Local calendar date, YYYY-MM-DD. */
+  date: string;
+  /** Check-out date, for accommodations only. */
+  endDate: string;
+  /** Arrival time (HH:MM), for everything except accommodations. */
+  time: string;
+  guests: number;
+  note: string;
+}
+
+export interface Booking extends BookingDetails {
+  id: string;
+  establishment: string;
+  clientId: string;
+  clientName: string;
+  status: BookingStatus;
+  createdAt: number;
+}
+
+export interface Message {
+  id: string;
+  from: Role;
+  text: string;
+  sentAt: number;
+}
+
+/** A thread between one client and one establishment. */
+export interface Conversation {
+  id: string;
+  kind: "inquiry" | "chat";
+  /** Inquiry topic; empty for a direct chat. */
+  topic: string;
+  establishment: string;
+  clientId: string;
+  clientName: string;
+  messages: Message[];
+  /** When each side last opened the thread. */
+  readAt: Record<Role, number>;
+}
+
 export type Theme = "light" | "dark";
 
 export type IconName =
   | "arrow"
   | "bed"
+  | "calendar"
   | "camera"
   | "coffee"
   | "compass"

@@ -2,7 +2,7 @@
 useHead({ title: "My Profile · Baklay Butuan" });
 
 const route = useRoute();
-const { profile, profileImage, setProfileImage } = useSession();
+const { role, managedPlace, profile, profileImage, setProfileImage } = useSession();
 const { myReviews, favorites } = useMyActivity();
 
 const editing = ref(false);
@@ -46,7 +46,7 @@ function uploadProfilePhoto(event: Event) {
           <label class="profile-upload">Change photo<input accept="image/*" type="file" @change="uploadProfilePhoto" /></label>
         </div>
         <div>
-          <p class="eyebrow">MY PROFILE</p>
+          <p class="eyebrow">{{ role === "establishment" ? `MANAGES ${managedPlace.toUpperCase()}` : "MY PROFILE" }}</p>
           <h1>{{ profile.name }}</h1>
           <p class="profile-username">{{ profile.username }}</p>
           <p class="profile-bio">{{ profile.bio }}</p>
