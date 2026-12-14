@@ -12,7 +12,10 @@ const photo = computed(() => props.place.photos[0]);
 
 <template>
   <article class="place-card">
-    <FavoriteButton :place-name="place.name" />
+    <FavoriteButton
+      :destination-id="place.id"
+      :place-name="place.name"
+    />
 
     <NuxtLink
       class="place-card-link"

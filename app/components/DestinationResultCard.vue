@@ -42,7 +42,11 @@ const photo = computed(() => props.place.photos[0]);
 
 <template>
   <article class="result-card">
-    <FavoriteButton :place-name="place.name" />
+    <FavoriteButton
+      v-if="'id' in place"
+      :destination-id="place.id"
+      :place-name="place.name"
+    />
 
     <NuxtLink
       class="result-card-link"

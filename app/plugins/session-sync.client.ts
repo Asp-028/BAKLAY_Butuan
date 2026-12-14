@@ -1,10 +1,10 @@
+
 export default defineNuxtPlugin(() => {
   const authStore = useAuthStore();
+  const savedPlaceStore = useSavedPlaceStore();
 
   const profile = useProfileState();
   const profileImage = useProfileImageState();
-  const favorites = useFavoritesState();
-  const pendingFavorite = usePendingFavoriteState();
   const favoritePrompt = useFavoritePromptState();
 
   watch(
@@ -14,16 +14,13 @@ export default defineNuxtPlugin(() => {
         : null,
 
     (accountId) => {
-      // The legacy prototype session is no longer authoritative.
       removeItem(storageKeys.user);
 
-      pendingFavorite.value = null;
       favoritePrompt.value = null;
 
       if (!accountId || !authStore.currentUser) {
         profile.value = emptyProfile();
         profileImage.value = "";
-        favorites.value = [];
         return;
       }
 
@@ -41,11 +38,6 @@ export default defineNuxtPlugin(() => {
 
       profileImage.value =
         readItem(storageKeys.profileImage(accountId)) ?? "";
-
-      favorites.value = readJson<string[]>(
-        storageKeys.favorites(accountId),
-        []
-      );
     },
 
     { immediate: true, flush: "sync" }
@@ -62,5 +54,21 @@ export default defineNuxtPlugin(() => {
       }
     },
     { flush: "sync" }
+  );
+
+  watch(
+    [
+      () => authStore.isAuthenticated,
+      () => authStore.currentUser?.id,
+      () => authStore.currentUser?.role,
+    ],
+    async () => {
+      favoritePrompt.value = null;
+
+      if (authStore.isClient) {
+        await savedPlaceStore.fetchCurrentUserSavedPlaces();
+      }
+    },
+    { immediate: true, flush: "post" }
   );
 });

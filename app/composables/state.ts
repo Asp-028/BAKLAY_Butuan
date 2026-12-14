@@ -53,17 +53,6 @@ export const useProfileImageState = () => {
   );
 };
 
-export const useFavoritesState = () => {
-  const user = useUserState();
-  return useState<string[]>("favorites", () =>
-    user.value ? readJson<string[]>(storageKeys.favorites(user.value), []) : [],
-  );
-};
-
-/** A place a signed-out visitor tried to save; it is saved after they sign in. */
-export const usePendingFavoriteState = () =>
-  useState<string | null>("pending-favorite", () => null);
-
 /** Place name shown in the "sign in to save" dialog, or null when closed. */
 export const useFavoritePromptState = () =>
   useState<string | null>("favorite-prompt", () => null);

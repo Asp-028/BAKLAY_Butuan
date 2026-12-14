@@ -44,5 +44,4 @@ export const storageKeys = {
   reviews: "baklay-reviews",
   profile: (account: string) => `baklay-profile:${account}`,
   profileImage: (account: string) => `baklay-profile-image:${account}`,
-  favorites: (account: string) => `baklay-favorites:${account}`,
 };

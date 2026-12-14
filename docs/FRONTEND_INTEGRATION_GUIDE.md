@@ -603,3 +603,35 @@ Dataset reconciliation checks confirmed no duplicate destination IDs, broken rev
 ### Next Phase
 
 Phase 7N.5C — Saved Places UI Integration.
+
+## Phase 7N.5C — Saved Places UI Integration
+
+### Implementation
+
+- Replaced localStorage-based favorites with API-backed Pinia state.
+- Integrated destination ID-based bookmark buttons across the homepage, Explore page, and destination details.
+- Added automatic retrieval of saved places during authenticated client sessions.
+- Integrated the profile bookmark counter, recent bookmarks, and Saved Places page.
+- Restricted bookmark mutations to client accounts.
+- Added loading, error, retry, empty, and unavailable destination states.
+- Preserved the existing frontend design and profile functionality.
+
+### Mock Testing Results
+
+| Test Group | Result |
+|---|---|
+| Initial retrieval | 4/4 |
+| Save, unsave, and persistence | 6/6 |
+| Account isolation | 4/4 |
+| Reliability and regression | 5/5 |
+| Total | 19/19 |
+
+All planned functional checkpoints were reported as passed during manual browser testing. Production build compilation was successful.
+
+### Limitations
+
+- Authorization is currently enforced through frontend logic and mock services, not a production backend.
+- Existing prototype localStorage bookmarks are not automatically migrated.
+- Booking, inquiry, and messaging interfaces remain pending.
+- The existing Saved Places action-availability helper is retained for subsequent integration.
+- Controlled asynchronous race conditions and production-level security were not independently verified.

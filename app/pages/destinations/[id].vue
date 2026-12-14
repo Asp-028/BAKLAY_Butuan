@@ -262,7 +262,13 @@ const authorName = (review: ReviewViewModel) =>
           <p class="detail-location">{{ place.location }}</p>
         </div>
         <div class="detail-actions">
-          <FavoriteButton :class="{ 'favorite-button--bood-header': hasHeaderFavorite }" :place-name="place.name" />
+          <FavoriteButton
+            :class="{
+              'favorite-button--bood-header': hasHeaderFavorite
+            }"
+            :destination-id="place.id"
+            :place-name="place.name"
+          />
           <div class="detail-rating">
             <AppIcon name="star" :size="20" />
               <strong>{{ score.rating.toFixed(1) }}</strong>
@@ -284,7 +290,12 @@ const authorName = (review: ReviewViewModel) =>
         :fallback="galleryLabels[galleryIndex] ?? ''"
         :src="place.photos[galleryIndex]"
       />
-      <FavoriteButton v-if="hasHeaderFavorite" class="favorite-button--bood-gallery" :place-name="place.name" />
+      <FavoriteButton
+        v-if="hasHeaderFavorite"
+        class="favorite-button--bood-gallery"
+        :destination-id="place.id"
+        :place-name="place.name"
+      />
       <div class="gallery-thumbnails" aria-label="Photo gallery">
         <button
           v-for="index in thumbnailIndexes"

@@ -8,7 +8,12 @@ const {
   profileImage,
   setProfileImage,
 } = useSession();
-const { myReviews, favorites } = useMyActivity();
+const {
+  myReviews,
+  favorites,
+  favoritesLoading,
+  favoritesError,
+} = useMyActivity();
 
 const editing = ref(false);
 const uploadError = ref("");
@@ -79,7 +84,16 @@ function uploadProfilePhoto(event: Event) {
           <p class="profile-bio">{{ profile.bio }}</p>
           <div class="profile-stats">
             <span><strong>{{ myReviews.length }}</strong> reviews</span>
-            <span><strong>{{ favorites.length }}</strong> bookmarked</span>
+            <span>
+              <strong>
+                {{
+                  favoritesLoading || favoritesError
+                    ? "—"
+                    : favorites.length
+                }}
+              </strong>
+              bookmarked
+            </span>
           </div>
           <AppButton variant="secondary" @click="editing = true">Edit Profile</AppButton>
           <button v-if="profileImage" class="profile-remove" type="button" @click="setProfileImage('')">

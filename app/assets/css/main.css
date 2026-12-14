@@ -3404,3 +3404,28 @@ body {
     gap: 20px;
   }
 }
+
+/* API-backed Saved Places feedback */
+.favorite-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.saved-places-notice {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 100;
+  width: min(340px, calc(100% - 40px));
+  padding: 16px;
+  border: 1px solid #dc2626;
+  border-radius: 12px;
+  background: #fff7f7;
+  color: #991b1b;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 12%);
+}
+
+.saved-places-notice p {
+  margin: 0 0 12px;
+  color: inherit;
+}
